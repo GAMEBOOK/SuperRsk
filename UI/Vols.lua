@@ -43,6 +43,11 @@ function Icone:OnLoad()
     if self.SetMouseClickEnabled then self:SetMouseClickEnabled(false) end
 end
 
+-- Carte ouverte en combat : la carte du jeu appelle SetPassThroughButtons
+-- sur chaque icône, fonction protégée en combat (ADDON_ACTION_BLOCKED). Nos
+-- icônes ne prennent déjà aucun clic : rien à transmettre, on n'appelle pas.
+function Icone:SetPassThroughButtons() end
+
 function Icone:OnAcquired(p)
     self.point = p
     self:SetPosition(p.x, p.y)
