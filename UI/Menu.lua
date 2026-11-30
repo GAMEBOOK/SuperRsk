@@ -598,6 +598,20 @@ function apropos.construire(p)
         L["Police : Archivo (SIL Open Font License 1.1)."],
         L["Bibliothèques : LibStub, CallbackHandler-1.0, FlightMasterData."],
     })
+    -- Chaque pote dans la couleur de sa classe.
+    local HEX = { PALADIN = "f58cba", ROGUE = "fff569", DRUID = "ff7d0a", WARRIOR = "c79c6e", WARLOCK = "9482c9" }
+    local function pote(nom, classe)
+        local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[classe]
+        local hex = c and c.colorStr and c.colorStr:sub(3) or HEX[classe]
+        return "|cff" .. hex .. nom .. "|r"
+    end
+    bloc(L["REMERCIEMENTS"], {
+        L["Un merci tout particulier à la guilde %s, sur PvP Horde EU !"]:format(a .. "Ratz|r"),
+        L["Spécial kiss à %s et les autres !"]:format(table.concat({
+            pote("RkZ", "PALADIN"), pote("Tri_", "ROGUE"), pote("TanQ", "DRUID"), pote("Grinta TV", "WARRIOR"),
+            pote("Akaeris", "WARLOCK"),
+        }, ", ")),
+    })
     p.hauteur = -y
 end
 
