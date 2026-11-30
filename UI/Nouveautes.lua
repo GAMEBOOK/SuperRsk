@@ -24,6 +24,15 @@ end
 
 -- { version, nom, texte, cle (réglage à cocher, facultatif), voir (facultatif) }
 Nouveautes.LISTE = {
+    { version = "1.0.27", nom = L["Auto Sets : ton équipement suit ta spécialisation"], cle = "tenuesSpe",
+      texte = L["En passant de ta spécialisation principale à la secondaire (et retour), l'équipement que tu portais la dernière fois avec elle revient. Il se retient tout seul : rien à composer."],
+      voir = ouvrirMenu("module:tenues") },
+    { version = "1.0.27", nom = L["Agenda : ta semaine d'un coup d'œil"], cle = "agendaActif",
+      texte = L["Hebdos de Baie-du-Butin et de Gadgetzan, honneur de la semaine, raids verrouillés, transmutation prête, tes propres tâches, limite d'instances. Survole le titre pour tes autres persos."],
+      voir = ouvrirMenu("module:agenda") },
+    { version = "1.0.27", nom = L["Ménage : un bouton sur tes sacs"], cle = "menageBoutonSacs",
+      texte = L["« Ménage (n) » en haut de ta fenêtre de sacs quand des objets de quête sont à trier. Jeter ou Garder, un par un, et les accès de raid ne sont jamais proposés."],
+      voir = function() if ns.Menage then ns.Menage.ouvrir() end end },
     { version = "1.0.25", nom = L["Fabrication : une barre pour toute la série"], cle = "fabActif",
       texte = L["Tu fabriques 10 objets d'un coup ? Une seule barre : le temps total restant, combien sont faits, un repère par objet."],
       voir = ouvrirMenu("module:fabrication") },

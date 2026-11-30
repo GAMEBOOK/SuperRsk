@@ -132,6 +132,23 @@ function Deplacement.inscrire(cadre, nom, cle, defaut, libre)
     end)
 end
 
+-- Nouvelle taille en gardant le coin haut gauche à sa place (replier un
+-- widget le raccourcit vers le bas, pas vers son centre). La position
+-- enregistrée suit, pour retrouver le même coin au prochain chargement.
+function Deplacement.redimensionner(cadre, cle, l, h)
+    local gauche, haut = cadre:GetLeft(), cadre:GetTop()
+    local bouge = cadre.sgGlisse or Deplacement.ouvert()
+    cadre:SetSize(l, h)
+    if bouge or not (gauche and haut and cadre:IsShown()) then return end
+    local ux, uy = UIParent:GetCenter()
+    if not ux then return end
+    local e = (cadre:GetEffectiveScale() or 1) / (UIParent:GetEffectiveScale() or 1)
+    local x, y = gauche + l / 2 - ux / e, haut - h / 2 - uy / e
+    poser(cadre, x, y)
+    SuperGuideDB.positions = SuperGuideDB.positions or {}
+    SuperGuideDB.positions[cle] = { x, y }
+end
+
 function Deplacement.reinitialiser()
     for _, i in ipairs(inscrits) do poserDefaut(i) end
 end
@@ -305,7 +322,7 @@ function Deplacement.ouvert() return actif end
 Deplacement.ALLUME = {
     barreXP = "barreXP", barreRep = "barreRep", butin = "butinListe", swap = "swapGroupeActif", poubelle = "butinPoubelle",
     proposition = "proposerEquipement", barreTir = "tirActif", usure = "usureActif", vh = "vhActif", monnaies = "monnaiesActif",
-    fabrication = "fabActif",
+    fabrication = "fabActif", agenda = "agendaActif",
 }
 
 function Deplacement.visible(cle)

@@ -26,6 +26,7 @@ Every module can be switched on or off on its own. Type `/sg` in game to open th
 | **Honorable Kills** | Small movable widget with your honorable kills. Hover it for the guild top, click it for the full guild ranking. |
 | **Currencies** | Small movable widget with your gold and the currencies you tick (honor, reals...). Column or row, size and background to fit your UI. Off by default. |
 | **Crafting** | One bar for a whole batch of crafts (Create 10, Create All): total time left, how many are done, a mark per item. Off by default. |
+| **Agenda** | Your week at a glance: Booty Bay and Gadgetzan weeklies, honor this week, locked raids, transmute and other profession cooldowns, your own daily and weekly tasks, the 5 instances per hour limit. Hover the title for your other characters. Off by default. |
 | **Quick Interact** | The game targets the nearest thing you can use, with an icon above it: ores, herbs, chests, quest objects, fishing bobbers, everything (up to 20 m). One press of your Interact key takes it. |
 | **Boost FPS** | One click graphics settings for more FPS and a sharper picture. Your previous settings come back when you turn it off. |
 | **Weather and Effects** | Removes rain, snow and sand, mutes the rain, reduces fog, and turns off other effects one by one. |

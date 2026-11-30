@@ -747,3 +747,77 @@ function Tenues.basculer(id)
     Tenues.evaluer(true)
     return not mise
 end
+
+---------------------------------------------------------------------------
+-- Équipement par spécialisation (principale, secondaire)
+--
+-- Rien à composer : au changement de spécialisation, l'ancienne retient ce
+-- que tu portais (ton équipement normal, pas une tenue de monture) et la
+-- nouvelle remet ce que tu portais la dernière fois avec elle. Sous une
+-- tenue, c'est ce qu'elle remettra en finissant qui change.
+-- SuperGuideCharDB.tenuesSpe = { actuel, sets = { [groupe] = { [case] = lien ou false } }, propose }
+---------------------------------------------------------------------------
+
+-- Ni chemise, ni tabard, ni munitions.
+Tenues.CASES_SPE = { 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 }
+
+function Tenues.donneesSpe()
+    SuperGuideCharDB = SuperGuideCharDB or {}
+    SuperGuideCharDB.tenuesSpe = SuperGuideCharDB.tenuesSpe or { sets = {} }
+    SuperGuideCharDB.tenuesSpe.sets = SuperGuideCharDB.tenuesSpe.sets or {}
+    return SuperGuideCharDB.tenuesSpe
+end
+
+-- Ton équipement normal, emplacement par emplacement ; nil si rien n'est lu.
+function Tenues.releverSpe()
+    local base = etat().base or {}
+    local set, lu = {}, false
+    for _, case in ipairs(Tenues.CASES_SPE) do
+        local lien
+        if base[case] ~= nil then lien = base[case] else lien = lienPorte(case) or false end
+        set[case] = lien
+        if lien then lu = true end
+    end
+    return lu and set or nil
+end
+
+-- Spécialisation vue : rend le set à mettre (nil si rien à faire). À la
+-- connexion (connexion = true), on la note sans rien retenir ni changer.
+function Tenues.changerSpe(groupe, connexion)
+    local d = Tenues.donneesSpe()
+    if groupe == nil or groupe == d.actuel then return nil end
+    local ancien = d.actuel
+    d.actuel = groupe
+    if connexion or ancien == nil then return nil end
+    local set = Tenues.releverSpe()
+    if set then d.sets[ancien] = set end
+    return d.sets[groupe]
+end
+
+-- Met ce set. Rend le nombre d'emplacements encore à changer (0 = fini) et
+-- les pièces introuvables (vendues, en banque).
+function Tenues.appliquerSpe(set)
+    if not set then return 0, {} end
+    local jeu, e, n = ns.Jeu, etat(), normal()
+    local reste, perdus = 0, {}
+    for _, case in ipairs(Tenues.CASES_SPE) do
+        local lien = set[case]
+        local voulu = lien and idDe(lien)
+        -- Emplacement vide dans ce set : on n'enlève rien (main gauche sous
+        -- une arme à deux mains, ou pièce pas encore trouvée).
+        if voulu then
+            if e.base and e.base[case] ~= nil then
+                e.base[case] = lien
+            elseif jeu.idPiece(case) ~= voulu then
+                if jeu.possede(voulu) then
+                    jeu.mettre(lien, case)
+                    reste = reste + 1
+                else
+                    perdus[#perdus + 1] = lien
+                end
+            end
+            if n[case] ~= nil then n[case] = lien end
+        end
+    end
+    return reste, perdus
+end

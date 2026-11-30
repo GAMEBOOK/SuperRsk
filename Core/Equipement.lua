@@ -342,6 +342,7 @@ function Equipement.diagnostic()
     local r = jeu.releveTalents and jeu.releveTalents() or {}
     lignes[#lignes + 1] = ("  " .. L["jeu"] .. " : specialisation %s · onglets %s · " .. L["points par arbre"] .. " %s"):format(tostring(r.specialisation), tostring(r.nbOnglets), tostring(r.arbres))
     for i, t in ipairs(r.onglets or {}) do lignes[#lignes + 1] = ("  onglet %d : %s"):format(i, t) end
+    if jeu.groupeSpe then lignes[#lignes + 1] = ("  Auto Sets : spe %s"):format(tostring(jeu.groupeSpe())) end
     local id, rang, max = Equipement.talentIntel()
     if id then
         local nom = (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(id)) or tostring(id)

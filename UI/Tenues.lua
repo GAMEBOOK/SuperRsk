@@ -968,6 +968,50 @@ TenuesUI.EVENEMENTS = { "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED", "PLAYER_E
     "TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "CRAFT_SHOW", "CRAFT_CLOSE", "UNIT_SPELLCAST_SENT",
     "PLAYER_SOFT_INTERACT_CHANGED", "PLAYER_REGEN_DISABLED" }
 
+-- Changement de spécialisation : selon le client, l'un ou l'autre.
+local SPE = { ACTIVE_TALENT_GROUP_CHANGED = true, PLAYER_TALENT_UPDATE = true, PLAYER_SPECIALIZATION_CHANGED = true,
+    ACTIVE_PLAYER_SPECIALIZATION_CHANGED = true, TRAIT_CONFIG_UPDATED = true }
+
+-- Met le set de la spécialisation, une passe par seconde (bagues et bijoux
+-- qui changent de place), 6 au plus, puis le dit.
+local speVoulu, speEssais = nil, 0
+local function nomSpe(g) return g == 2 and L["secondaire"] or L["principale"] end
+local function mettreSpe()
+    local d = Tenues.donneesSpe()
+    if not speVoulu or speVoulu ~= d.actuel then speVoulu = nil; return end
+    if Tenues.bloque() then ns.Jeu.plusTard(1, mettreSpe); return end
+    local reste, perdus = Tenues.appliquerSpe(d.sets[speVoulu])
+    speEssais = speEssais + 1
+    if reste > 0 and speEssais < Tenues.ESSAIS then ns.Jeu.plusTard(1, mettreSpe); return end
+    local g = speVoulu
+    speVoulu = nil
+    if #perdus > 0 then
+        ns.Jeu.message(L["Auto Sets : introuvable pour ta spécialisation %s : %s (banque, vendu ?)."]:format(nomSpe(g), table.concat(perdus, ", ")))
+    elseif reste > 0 then
+        ns.Jeu.message(L["Auto Sets : impossible de remettre %s (sacs pleins ?)."]:format(L["un emplacement"]))
+    elseif R("tenuesMessage") ~= false then
+        ns.Jeu.message(L["Auto Sets : équipement de ta spécialisation %s remis."]:format(nomSpe(g)))
+    end
+end
+
+local function verifierSpe(connexion)
+    if not Tenues.pret then return end
+    local g = ns.Jeu.groupeSpe and ns.Jeu.groupeSpe()
+    local d = Tenues.donneesSpe()
+    if g == nil or g == d.actuel then return end
+    local premiere = d.actuel == nil
+    local set = Tenues.changerSpe(g, connexion)
+    if connexion or premiere then return end
+    if R("tenuesSpe") == true then
+        if set then speVoulu, speEssais = g, 0; mettreSpe() end
+    elseif not d.propose and ns.Menu and ns.Menu.confirmer then
+        -- Proposé une fois : l'équipement de la spécialisation d'avant est déjà retenu.
+        d.propose = true
+        ns.Menu.confirmer(L["Tu viens de changer de spécialisation. SuperRsk peut retenir l'équipement de chacune et le remettre tout seul quand tu changes (rien à composer). Activer ?"],
+            function() ns.Reglages.set("tenuesSpe", true) end)
+    end
+end
+
 -- Raccourcis : une touche par tenue (dans l'ordre de la liste), pour
 -- mettre ou retirer d'un appui (Échap > Raccourcis > SuperRsk).
 TenuesUI.NB_TOUCHES = 6
@@ -1014,6 +1058,7 @@ local function pret()
         return
     end
     Tenues.pret = true
+    pcall(verifierSpe, true)
     pcall(Tenues.orphelins)
     pcall(Tenues.evaluer)
 end
@@ -1025,6 +1070,7 @@ function TenuesUI.creer()
     TenuesUI.nommerTouches()
     for _, e in ipairs(TenuesUI.EVENEMENTS) do inscrire(e) end
     for e in pairs(EVALUER) do inscrire(e) end
+    for e in pairs(SPE) do inscrire(e) end
     if GameTooltip and GameTooltip.HookScript then
         GameTooltip:HookScript("OnShow", function(tip) pcall(surInfobulle, tip) end)
     end
@@ -1060,6 +1106,8 @@ f:SetScript("OnEvent", function(_, e, a1, a2, a3, a4)
         nom = ok and ns.Jeu.lisible(nom) or nil
         local cat = nom and noeuds()[nom]
         if cat then recolteVue(cat) end
+    elseif SPE[e] then
+        ns.Jeu.plusTard(0.5, function() pcall(verifierSpe) end)
     elseif e == "PLAYER_REGEN_DISABLED" then
         if cadre and cadre:IsShown() then cadre:Hide(); rouvrir = true end
     elseif EVALUER[e] then

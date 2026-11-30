@@ -31,6 +31,65 @@ function Menage.normaliser(t)
     return (t:lower():gsub("%s+", " "))
 end
 
+-- Jamais proposés, même quêtes terminées (choisis par ID, toutes langues) :
+-- accès de raid et de donjon, clés et pièces de leurs chaînes, objets
+-- d'invocation, jetons de réputation qu'on rend encore et encore.
+-- Liste remplie dans Core/MenageExclus.lua.
+Menage.EXCLUS = Menage.EXCLUS or {}
+
+-- Objets que le joueur a écartés (« Ne plus proposer ») : { [itemID] = true }.
+local function ecartes()
+    SuperGuideDB.menageEcartes = SuperGuideDB.menageEcartes or {}
+    return SuperGuideDB.menageEcartes
+end
+
+function Menage.ecarter(id) if id then ecartes()[id] = true end end
+function Menage.reproposer(id) if id then ecartes()[id] = nil end end
+function Menage.estEcarte(id) return ecartes()[id] == true end
+function Menage.exclu(id) return Menage.EXCLUS[id] ~= nil or Menage.estEcarte(id) end
+
+-- Note du joueur sur un objet (« pour mon reroll »...) : { [itemID] = texte }.
+local function notes()
+    SuperGuideDB.menageNotes = SuperGuideDB.menageNotes or {}
+    return SuperGuideDB.menageNotes
+end
+function Menage.note(id) return id and notes()[id] or nil end
+function Menage.noter(id, texte)
+    if not id then return end
+    texte = type(texte) == "string" and texte:gsub("^%s+", ""):gsub("%s+$", "") or ""
+    notes()[id] = texte ~= "" and texte:sub(1, 80) or nil
+end
+
+-- Ligne de l'infobulle d'un objet (partout dans le jeu), ou nil :
+-- ta note d'abord, puis « écarté par toi », puis le motif de notre liste.
+-- Rend le texte et sa couleur (nom du thème).
+function Menage.ligneInfobulle(id)
+    if not id then return nil end
+    local n = Menage.note(id)
+    if n then return n, "texte" end
+    if Menage.estEcarte(id) then return L["gardé (tu l'as écarté du ménage)"], "texteDoux" end
+    local motif = Menage.EXCLUS[id]
+    if motif then return L["à garder"] .. " · " .. L[motif], "orange" end
+end
+
+-- Objets écartés encore dans les sacs (pour les reproposer).
+function Menage.ecartesDansSacs()
+    local l, vus = {}, {}
+    for _, o in ipairs(ns.Jeu.objetsQuete()) do
+        if Menage.estEcarte(o.id) and not vus[o.id] then
+            vus[o.id] = true
+            l[#l + 1] = { objet = o }
+        end
+    end
+    table.sort(l, function(a, b) return (a.objet.nom or "") < (b.objet.nom or "") end)
+    return l
+end
+function Menage.nbEcartes()
+    local n = 0
+    for _ in pairs(ecartes()) do n = n + 1 end
+    return n
+end
+
 -- Tri d'un objet, du plus sûr au moins sûr ; au moindre doute, gardé.
 --   1. une quête en cours le nomme : gardé (ton journal fait foi)
 --   2. il commence une quête : gardé tant qu'elle n'est pas faite
@@ -40,6 +99,8 @@ end
 -- infos = { quetes(id) -> {questID}|nil, faite(q), enCours(q), texte
 -- (normalisé) }. Rend nil (gardé) ou { sur, raison }, et le motif.
 function Menage.juger(o, infos)
+    if Menage.EXCLUS[o.id] then return nil, "accès, clé ou jeton à garder (liste SuperRsk)" end
+    if Menage.estEcarte(o.id) then return nil, "écarté par toi (Ne plus proposer)" end
     local nom = Menage.normaliser(o.nom)
     if nom ~= "" and infos.texte:find(nom, 1, true) then return nil, "nommé par une quête en cours" end
     local q = infos.objetsEnCours and infos.objetsEnCours[o.id]
@@ -98,22 +159,19 @@ function Menage.expliquer()
     return lignes
 end
 
--- Met dans la main le premier objet coché encore à sa place : le joueur
--- clique dans le vide et le jeu demande confirmation. Un objet par clic.
--- Rend l'entrée prise, ou nil. Le message vient après la confirmation.
-function Menage.jeter(selection)
-    local jeu = ns.Jeu
-    for _, e in ipairs(selection) do
-        local o = e.objet
-        if jeu.lienSac(o.sac, o.case) == o.lien then
-            if jeu.jeter(o.sac, o.case) then return e end
-            jeu.message(L["Impossible de prendre %s : réessaie d'un clic."]:format(o.lien))
-            return nil
-        end
-    end
-    if #selection > 0 then
-        jeu.message(L["Les objets ont bougé dans tes sacs : rien n'a été jeté. Rouvre le ménage."])
-    end
+-- Met l'objet dans la main : le joueur clique dans le vide et le jeu
+-- demande confirmation (seule façon permise par le jeu). Rend true si
+-- l'objet est en main ; false s'il a bougé ou n'a pas pu être pris.
+function Menage.jeter(e)
+    local jeu, o = ns.Jeu, e and e.objet
+    if not o or jeu.lienSac(o.sac, o.case) ~= o.lien then return false end
+    return jeu.jeter(o.sac, o.case) == true
+end
+
+-- L'objet a quitté sa case (jeté, ou déplacé).
+function Menage.parti(e)
+    local o = e.objet
+    return ns.Jeu.lienSac(o.sac, o.case) ~= o.lien
 end
 
 -- Après une quête rendue : les objets devenus sûrement inutiles, signalés

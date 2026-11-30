@@ -192,6 +192,8 @@ local function demarrer()
     ns.Reglages.ecouter(ns.Monnaies.appliquer)
     lancer(ns.Fabrication.creer)
     ns.Reglages.ecouter(ns.Fabrication.appliquer)
+    lancer(ns.Agenda.creer)
+    ns.Reglages.ecouter(ns.Agenda.appliquer)
 
     ns.Reglages.ecouter(ns.rappelerDependance)
     lancer(function() ns.signalerDependances(SuperGuideDB) end)
@@ -322,6 +324,10 @@ SlashCmdList.SUPERGUIDE = function(arg)
         ns.Menage.basculer()
     elseif arg == "menage ?" or arg == "ménage ?" then
         for _, ligne in ipairs(ns.Menage.expliquer()) do ns.Jeu.message(ligne) end
+    elseif arg == "agenda" or arg == "todo" then
+        ns.Agenda.basculer()
+    elseif arg == "agenda +" or arg == "todo +" then
+        ns.Agenda.nouvelleTache()
     elseif arg == "tenues" or arg == "tenue" or arg == "sets" or arg == "set" then
         ns.TenuesUI.basculer()
     elseif arg:match("^tenue ") or arg:match("^set ") then
@@ -341,7 +347,7 @@ SlashCmdList.SUPERGUIDE = function(arg)
     elseif arg == "tir" then
         if ns.Tir and ns.Tir.rapport then ns.Tir.rapport() end
     else
-        ns.Jeu.message(L["Commande inconnue : %s (/sg, /sg move, tir, spe, sacs, peche, menage, dr)."]:format(arg))
+        ns.Jeu.message(L["Commande inconnue : %s (/sg, /sg move, agenda, tir, spe, sacs, peche, menage, dr)."]:format(arg))
         ns.Menu.basculer()
     end
 end

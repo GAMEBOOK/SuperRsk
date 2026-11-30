@@ -72,6 +72,24 @@ function Jeu.pretARendre(id)
     return not objs or #objs == 0
 end
 
+-- Objectifs d'une quête du journal : { { texte, n, total, fini } }, le
+-- texte sans son « 3/10 » (le jeu l'écrit avant ou après selon la langue).
+function Jeu.objectifsQuete(id)
+    local f = C_QuestLog and C_QuestLog.GetQuestObjectives
+    if not (f and id) then return nil end
+    local ok, objs = pcall(f, id)
+    if not ok or type(objs) ~= "table" then return nil end
+    local l = {}
+    for _, o in ipairs(objs) do
+        local texte = type(o) == "table" and Jeu.lisible(o.text)
+        if type(texte) == "string" and texte ~= "" then
+            texte = texte:gsub("%s*:?%s*%d+%s*/%s*%d+%s*$", ""):gsub("^%s*%d+%s*/%s*%d+%s*", "")
+            l[#l + 1] = { texte = texte, n = tonumber(o.numFulfilled), total = tonumber(o.numRequired), fini = o.finished == true }
+        end
+    end
+    return l
+end
+
 -- Titre d'une quête. S'il n'est pas encore connu du client, on demande son
 -- chargement (au plus une fois par 10 s et par quête) ; QUEST_DATA_LOAD_RESULT
 -- signale l'arrivée et Init rafraîchit la fenêtre.
@@ -1044,6 +1062,15 @@ function Jeu.roleSpecialisation()
     return type(role) == "string" and role or nil, id
 end
 
+-- Double spécialisation : 1 principale, 2 secondaire (nil si le jeu ne dit rien).
+function Jeu.groupeSpe()
+    local S = C_SpecializationInfo
+    local f = GetActiveTalentGroup or (S and S.GetActiveSpecGroup)
+    if not f then return nil end
+    local ok, g = pcall(f)
+    return ok and type(g) == "number" and g or nil
+end
+
 -- Arbre d'après la spécialisation : identifiant de druide de Retail s'il
 -- est reconnu, sinon le rôle. Jamais l'index (il ne désigne pas un onglet).
 local function arbreSpecialisation()
@@ -1515,4 +1542,190 @@ function Jeu.zones()
     local s = Jeu.lisible(GetSubZoneText and GetSubZoneText() or nil)
     if s == "" then s = nil end
     return z, s
+end
+
+---------------------------------------------------------------------------
+-- Agenda : resets, quêtes, monnaies, recharges, verrous et entrées
+-- d'instance, calendrier. Tout est protégé : une API absente rend nil.
+---------------------------------------------------------------------------
+
+function Jeu.maintenant() return time and time() or 0 end
+
+local function secondes(nom)
+    local f = C_DateAndTime and C_DateAndTime[nom]
+    if not f then return nil end
+    local ok, s = pcall(f)
+    return ok and type(s) == "number" and s > 0 and s or nil
+end
+function Jeu.secondesResetSemaine() return secondes("GetSecondsUntilWeeklyReset") end
+function Jeu.secondesResetJour() return secondes("GetSecondsUntilDailyReset") end
+
+-- « Nom-Royaume », nom seul, classe (MAGE...), niveau.
+function Jeu.perso()
+    local nom = Jeu.lisible(UnitName and UnitName("player") or nil)
+    if not nom then return nil end
+    local royaume = Jeu.lisible(GetRealmName and GetRealmName() or nil) or "?"
+    local _, classe = UnitClass("player")
+    return nom .. "-" .. royaume, nom, classe, UnitLevel("player")
+end
+
+-- Quantité et nom d'une monnaie (nil si le jeu ne la connaît pas).
+function Jeu.monnaie(id)
+    local api = C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo
+    if not api then return nil end
+    local ok, c = pcall(api, id)
+    if not ok or type(c) ~= "table" or type(c.name) ~= "string" or c.name == "" then return nil end
+    return tonumber(c.quantity) or 0, c.name
+end
+
+function Jeu.nomSort(id)
+    local ok, n = pcall(function()
+        if C_Spell and C_Spell.GetSpellName then return C_Spell.GetSpellName(id) end
+        return GetSpellInfo and (GetSpellInfo(id)) or nil
+    end)
+    return ok and Jeu.lisible(n) or nil
+end
+
+function Jeu.nomObjet(id)
+    local ok, n = pcall(function()
+        if C_Item and C_Item.GetItemNameByID then return C_Item.GetItemNameByID(id) end
+        return GetItemInfo and (GetItemInfo(id)) or nil
+    end)
+    return ok and Jeu.lisible(n) or nil
+end
+
+function Jeu.sortConnu(id)
+    local ok, oui = pcall(function()
+        return (IsPlayerSpell and IsPlayerSpell(id)) or (IsSpellKnown and IsSpellKnown(id)) or false
+    end)
+    return ok and oui == true
+end
+
+-- Secondes de recharge restantes (0 = prêt ; la recharge globale ne compte pas).
+local function reste(debut, duree)
+    debut, duree = tonumber(debut), tonumber(duree)
+    if not debut or not duree or debut <= 0 or duree <= 2 then return 0 end
+    return math.max(0, debut + duree - GetTime())
+end
+function Jeu.rechargeSort(id)
+    local ok, r = pcall(function()
+        if C_Spell and C_Spell.GetSpellCooldown then
+            local c = C_Spell.GetSpellCooldown(id)
+            return c and reste(c.startTime, c.duration) or 0
+        end
+        return reste(GetSpellCooldown(id))
+    end)
+    return ok and r or 0
+end
+function Jeu.rechargeObjet(id)
+    local ok, r = pcall(function()
+        local f = (C_Container and C_Container.GetItemCooldown) or GetItemCooldown
+        return reste(f(id))
+    end)
+    return ok and r or 0
+end
+function Jeu.compteObjet(id)
+    local ok, n = pcall(function()
+        return (C_Item and C_Item.GetItemCount and C_Item.GetItemCount(id)) or (GetItemCount and GetItemCount(id)) or 0
+    end)
+    return ok and tonumber(n) or 0
+end
+
+-- Raids et donjons verrouillés : { { nom, reste (s), raid } }.
+function Jeu.demanderVerrous() if RequestRaidInfo then pcall(RequestRaidInfo) end end
+function Jeu.verrous()
+    local l = {}
+    if not (GetNumSavedInstances and GetSavedInstanceInfo) then return l end
+    local ok, n = pcall(GetNumSavedInstances)
+    for i = 1, ok and tonumber(n) or 0 do
+        local ok2, nom, _, resteS, _, verrouille, _, _, raid = pcall(GetSavedInstanceInfo, i)
+        if ok2 and Jeu.lisible(nom) and verrouille and (tonumber(resteS) or 0) > 0 then
+            l[#l + 1] = { nom = nom, reste = resteS, raid = raid and true or false }
+        end
+    end
+    return l
+end
+
+-- Carte de l'instance (donjon ou raid) où l'on est, sinon nil.
+function Jeu.instanceCarte()
+    if not (IsInInstance and GetInstanceInfo) then return nil end
+    local dans, genre = IsInInstance()
+    if not dans or (genre ~= "party" and genre ~= "raid") then return nil end
+    local carte = select(8, GetInstanceInfo())
+    return tonumber(carte)
+end
+
+-- D'une créature : numéro de l'exemplaire d'instance et ID du PNJ (GUID
+-- « Creature-0-serveur-carte-exemplaire-pnj-... »).
+function Jeu.guidCreature(unite)
+    local ok, g = pcall(UnitGUID, unite)
+    g = ok and Jeu.lisible(g)
+    if not g then return nil end
+    local genre, _, _, _, exemplaire, pnj = strsplit("-", g)
+    if genre ~= "Creature" and genre ~= "Vehicle" then return nil end
+    return tonumber(exemplaire), tonumber(pnj)
+end
+
+-- Créature morte sous les yeux (cible, souris, barre de vie) : ID du PNJ et
+-- son nom. Le journal de combat est protégé sur ce client, on ne s'en sert pas.
+function Jeu.creatureMorte(unite)
+    local ok, mort = pcall(UnitIsDead, unite)
+    if not ok or not mort then return nil end
+    local _, pnj = Jeu.guidCreature(unite)
+    if not pnj then return nil end
+    local ok2, nom = pcall(UnitName, unite)
+    return pnj, ok2 and Jeu.lisible(nom) or nil
+end
+
+-- Message système « X a été réinitialisé » (dans la langue du client).
+function Jeu.estMessageReset(texte)
+    local g = _G.INSTANCE_RESET_SUCCESS
+    if type(texte) ~= "string" or type(g) ~= "string" then return false end
+    local motif = g:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%%%s", ".+")
+    return texte:find("^" .. motif .. "$") ~= nil
+end
+
+-- Foire de Sombrelune d'après le calendrier du jeu : { ouverte, quand }
+-- (quand = fin si ouverte, sinon début, en secondes depuis 1970), ou nil.
+-- L'événement est reconnu par le nom de la faction de la Foire (909) que
+-- donne le jeu dans sa langue, jamais par un mot écrit à la main.
+function Jeu.ouvrirCalendrier()
+    if C_Calendar and C_Calendar.OpenCalendar then pcall(C_Calendar.OpenCalendar) end
+end
+local function epoch(t)
+    if type(t) ~= "table" or not t.year then return nil end
+    return time({ year = t.year, month = t.month, day = t.monthDay or t.day, hour = t.hour or 0, min = t.minute or 0 })
+end
+function Jeu.foire()
+    if not (C_Calendar and C_Calendar.GetNumDayEvents and C_Calendar.GetDayEvent and C_Calendar.GetMonthInfo) then return nil end
+    if CalendarFrame and CalendarFrame:IsShown() then return nil end   -- le joueur feuillette : on ne touche à rien
+    local nomF
+    if C_Reputation and C_Reputation.GetFactionDataByID then
+        local ok, f = pcall(C_Reputation.GetFactionDataByID, 909)
+        nomF = ok and f and f.name
+    elseif GetFactionInfoByID then
+        local ok, n = pcall(GetFactionInfoByID, 909)
+        nomF = ok and n
+    end
+    nomF = Jeu.lisible(nomF)
+    if not nomF then return nil end
+    local maintenant, mieux = time(), nil
+    for decalage = 0, 1 do
+        local ok, mois = pcall(C_Calendar.GetMonthInfo, decalage)
+        for jour = 1, ok and mois and mois.numDays or 0 do
+            local okN, n = pcall(C_Calendar.GetNumDayEvents, decalage, jour)
+            for i = 1, okN and n or 0 do
+                local okE, e = pcall(C_Calendar.GetDayEvent, decalage, jour, i)
+                local titre = okE and e and Jeu.lisible(e.title)
+                if titre and titre:find(nomF, 1, true) then
+                    local d, f = epoch(e.startTime), epoch(e.endTime)
+                    if d and f then
+                        if d <= maintenant and maintenant < f then return { ouverte = true, quand = f } end
+                        if d > maintenant and (not mieux or d < mieux) then mieux = d end
+                    end
+                end
+            end
+        end
+    end
+    return mieux and { ouverte = false, quand = mieux } or nil
 end
