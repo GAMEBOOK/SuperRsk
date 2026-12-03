@@ -274,20 +274,21 @@ function Jeu.tempsJoueRecu()
     C_Timer.After(0, function() muet = false end)
 end
 
--- Barre d'XP (quoi = "xp", par défaut) ou de réputation (quoi = "rep") du
+-- Barre d'XP (quoi = "xp", par défaut), de réputation (quoi = "rep") ou
+-- d'honneur (quoi = "honneur") du
 -- jeu masquée ou remontrée. Rien en combat : renvoie false, l'appelant
 -- réessaie à PLAYER_REGEN_ENABLED.
 --
 -- Client moderne : deux conteneurs empilés, le principal et le secondaire.
 -- Avec une réputation suivie, elle prend le principal et l'XP passe dans le
 -- secondaire : on cache celui qui montre la barre remplacée, l'autre reste.
-local BARRES_JEU = { "MainMenuExpBar", "ExhaustionTick", "ReputationWatchBar",
+local BARRES_JEU = { "MainMenuExpBar", "ExhaustionTick", "ReputationWatchBar", "HonorWatchBar",
                      "MainStatusTrackingBarContainer", "SecondaryStatusTrackingBarContainer" }
 local CONTENEUR = { MainStatusTrackingBarContainer = "principal", SecondaryStatusTrackingBarContainer = "secondaire" }
 -- Anciens cadres (client classique) : ce qu'ils montrent.
-local ANCIENNE = { MainMenuExpBar = "xp", ExhaustionTick = "xp", ReputationWatchBar = "rep" }
-local ENUM = { xp = "Experience", rep = "Reputation" }
-local cacher, accroches, cachees = { xp = false, rep = false }, {}, {}
+local ANCIENNE = { MainMenuExpBar = "xp", ExhaustionTick = "xp", ReputationWatchBar = "rep", HonorWatchBar = "honneur" }
+local ENUM = { xp = "Experience", rep = "Reputation", honneur = "Honor" }
+local cacher, accroches, cachees = { xp = false, rep = false, honneur = false }, {}, {}
 
 -- Le conteneur montre-t-il cette barre ? Sans moyen de le savoir : l'XP est
 -- dans le principal.
@@ -333,7 +334,7 @@ end
 
 function Jeu.barreJeuCachee(oui, quoi)
     if InCombatLockdown() then return false end
-    cacher[quoi == "rep" and "rep" or "xp"] = oui and true or false
+    cacher[(quoi == "rep" or quoi == "honneur") and quoi or "xp"] = oui and true or false
     for _, nom in ipairs(BARRES_JEU) do
         local f = _G[nom]
         if f and not accroches[nom] and f.HookScript then
@@ -354,6 +355,20 @@ function Jeu.barreJeuCachee(oui, quoi)
     end
     toutRegler()
     return true
+end
+
+---------------------------------------------------------------------------
+-- Honneur (barre d'honneur) : { niveau, valeur, max } ou nil si le client
+-- ne le donne pas.
+---------------------------------------------------------------------------
+
+function Jeu.honneur()
+    if not (UnitHonor and UnitHonorMax) then return nil end
+    local ok, v, mx = pcall(function() return UnitHonor("player"), UnitHonorMax("player") end)
+    if not ok or type(v) ~= "number" or type(mx) ~= "number" or secret(v) or secret(mx) then return nil end
+    local niveau = UnitHonorLevel and UnitHonorLevel("player") or 0
+    if type(niveau) ~= "number" or secret(niveau) then niveau = 0 end
+    return { niveau = niveau, valeur = v, max = mx }
 end
 
 ---------------------------------------------------------------------------

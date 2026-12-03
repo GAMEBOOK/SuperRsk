@@ -24,6 +24,9 @@ end
 
 -- { version, nom, texte, cle (réglage à cocher, facultatif), voir (facultatif) }
 Nouveautes.LISTE = {
+    { version = "1.0.29", nom = L["Barre d'honneur"], cle = "barreHonneur",
+      texte = L["Ton honneur dans sa propre barre, comme l'XP et la réputation : niveau, progression, honneur par heure."],
+      voir = ouvrirMenu("module:barreHonneur") },
     { version = "1.0.27", nom = L["Auto Sets : ton équipement suit ta spécialisation"], cle = "tenuesSpe",
       texte = L["En passant de ta spécialisation principale à la secondaire (et retour), l'équipement que tu portais la dernière fois avec elle revient. Il se retient tout seul : rien à composer."],
       voir = ouvrirMenu("module:tenues") },

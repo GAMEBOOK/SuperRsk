@@ -22,6 +22,7 @@ local PAGES = {
     { "menage", "Quest Item Cleanup", "Quest items you no longer need, gone in one click." },
     { "barreXP", "XP Bar", "Your XP bar, with the XP of your finished and ongoing quests." },
     { "barreRep", "Reputation Bar", "Your faction, your standing, your rep per hour." },
+    { "barreHonneur", "Honor Bar", "Your honor level, your progress, your honor per hour." },
     { "autoLoot", "Auto Loot", "Instant loot, with a clean loot list." },
     { "poubelle", "Junk", "Bags full? The cheapest grey item goes to the trash." },
     { "marchand", "Merchant", "Greys sold and gear repaired at every merchant." },

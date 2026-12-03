@@ -62,6 +62,19 @@ local function demanderRep()
     end)
 end
 
+-- Barre d'honneur : pareil.
+local BARRE_HON = {}
+for _, e in ipairs(ns.BarreHonneur.EVENEMENTS) do BARRE_HON[e] = true end
+local honEnAttente = false
+local function demanderHonneur()
+    if honEnAttente then return end
+    honEnAttente = true
+    C_Timer.After(0, function()
+        honEnAttente = false
+        ns.BarreHonneur.maj()
+    end)
+end
+
 -- Données de l'ancien module Guide (retiré) : effacées une fois pour toutes.
 local ANCIENS_COMPTE = { "echelle", "opacite", "texte", "nbApercu", "apercu", "verrou", "muet",
     "flecheCachee", "flecheEchelle", "carteEtapes", "carteNbEtapes", "autoAccepter", "autoRendre",
@@ -132,6 +145,11 @@ local function demarrer()
     for _, e in ipairs(ns.BarreRep.EVENEMENTS) do inscrire(e) end
     ns.Reglages.ecouter(ns.BarreRep.appliquer)
     C_Timer.NewTicker(5, ns.BarreRep.tic)
+
+    lancer(ns.BarreHonneur.creer)
+    for _, e in ipairs(ns.BarreHonneur.EVENEMENTS) do inscrire(e) end
+    ns.Reglages.ecouter(ns.BarreHonneur.appliquer)
+    C_Timer.NewTicker(5, ns.BarreHonneur.tic)
     inscrire("PLAYER_REGEN_DISABLED")
 
     lancer(ns.Butin.creer)
@@ -217,6 +235,10 @@ evenements:SetScript("OnEvent", function(_, e, ...)
     if BARRE_REP[e] and ns.BarreRep.maj then
         ns.BarreRep.surEvenement(e, ...)
         demanderRep()
+    end
+    if BARRE_HON[e] and ns.BarreHonneur.maj then
+        ns.BarreHonneur.surEvenement(e, ...)
+        demanderHonneur()
     end
     if BARRE_XP[e] and ns.BarreXP.maj then
         ns.BarreXP.surEvenement(e, ...)
