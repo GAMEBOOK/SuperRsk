@@ -47,6 +47,7 @@ Reglages.DEFAUTS = {
     softInteract = true,
     pecheActif = true, pecheTouche = "SPACE", pecheTenueTouche = "", pecheSortir = true, pecheAppat = true, pecheWidget = true,
     menageActif = true, menageBoutonSacs = true,
+    farmActif = false, farmVue = "moi", farmLargeur = 280, farmLignes = 8,
     marchandActif = true, marchandVendre = true, marchandReparer = true, marchandGuilde = false, marchandMessage = true,
     usureActif = true, usureSeuil = 20, usureStyle = "icone", usureTaille = 1, usureSon = true, usureMessage = true,
     usureToujours = false, usureNom = false, usureFond = 0.92, usureLibelle = true, usureTexteLibelle = "",
@@ -70,6 +71,12 @@ local function symbole(n) return ("|TInterface\\TargetingFrame\\UI-RaidTargeting
 -- groupe « Module »).
 Reglages.MODULES = {
     { nom = "autoEquip", titre = "Auto Equip", interrupteur = "proposerEquipement", deplacer = true,
+      boutons = { { texte = L["Reproposer les objets écartés"], action = function()
+          local E = ns.Equipement
+          local n = E and E.nombreJamais() or 0
+          if n == 0 then ns.Jeu.message(L["Auto Equip : aucun objet écarté."]); return end
+          ns.Menu.confirmer(L["Reproposer les %d objets que tu as écartés (« Ne plus proposer ») ?"]:format(n), E.reproposer)
+      end } },
       apercu = function(oui) if ns.Proposition and ns.Proposition.apercu then ns.Proposition.apercu(oui) end end,
       vitrine = function() if ns.Proposition and ns.Proposition.vitrine then return ns.Proposition.vitrine() end end,
       desc = L["Propose d'équiper les objets meilleurs que les tiens. Tu choisis jusqu'à quelle qualité les objets « lié quand équipé » sont proposés."],
@@ -475,6 +482,19 @@ Reglages.MODULES = {
         { cle = "tenuesSpe", type = "case", libelle = L["Changer d'équipement avec ma spécialisation"],
           info = L["En passant de ta spécialisation principale à la secondaire (et retour), l'équipement que tu portais la dernière fois avec elle revient. Il se retient tout seul : rien à composer."] },
     } },
+    { nom = "farm", titre = L["Session de farm"], interrupteur = "farmActif",
+      boutons = { { texte = L["Ouvrir la session de farm"], action = function() if ns.Farm then ns.Farm.ouvrir() end end } },
+      desc = L["Démarre une session, farme : tout ce qui est ramassé est noté, par toi ou par ton groupe, avec l'or. Le compte : objets, valeur chez le marchand et à l'hôtel des ventes (Auctionator ou TSM), gain à l'heure. Rien à l'écran tant que tu ne l'ouvres pas : /sg farm."],
+      options = {
+        { cle = "farmActif", type = "case", libelle = L["Activer la session de farm"],
+          info = L["La fenêtre s'ouvre avec /sg farm ou le bouton ci-dessous. Rien n'est noté tant que tu n'as pas cliqué sur Démarrer."] },
+        { cle = "farmVue", type = "choix", valeurs = { "moi", "groupe" }, noms = { L["Moi"], L["Groupe"] },
+          libelle = L["Compter"],
+          info = L["Moi : ce que tu ramasses et ton or. Groupe : tout ce que le groupe ramasse, avec qui l'a eu ; l'or est estimé (ta part multipliée par le nombre de joueurs)."] },
+        { cle = "farmLargeur", type = "curseur", min = 220, max = 600, pas = 10, libelle = L["Largeur"],
+          info = L["Aussi en tirant le coin en bas à droite de la fenêtre."] },
+        { cle = "farmLignes", type = "curseur", min = 3, max = 14, pas = 1, libelle = L["Lignes d'objets visibles"] },
+    } },
     { nom = "menage", titre = L["Ménage des objets de quête"], interrupteur = "menageActif",
       boutons = { { texte = L["Faire le ménage"], action = function() if ns.Menage then ns.Menage.ouvrir() end end } },
       desc = L["Les objets de quête de tes sacs à trier, depuis le bouton « Ménage » de tes sacs ou /sg menage. Ceux qui ne servent sûrement plus d'abord (avec Questie : toutes leurs quêtes terminées), puis ceux à vérifier. Jeter, ou Garder pour ne plus les voir. Les accès de raid et de donjon, clés et jetons de réputation ne sont jamais proposés, et leur infobulle le rappelle."],
@@ -550,7 +570,7 @@ Reglages.FAMILLES = {
       modules = { "peche", "autoEquip", "tenues", "autoLoot", "marchand", "autoRangs", "autoTir" } },
     { cle = "sacs", titre = L["Sacs et équipement"], modules = { "poubelle", "menage", "usure" } },
     { cle = "affichage", titre = L["Affichage"], modules = { "barreXP", "barreRep", "barreHonneur", "vols", "vh", "monnaies", "fabrication", "agenda" } },
-    { cle = "jeu", titre = L["Jeu et groupe"], modules = { "softInteract", "marqueurs", "swapGroupe", "spyPing" } },
+    { cle = "jeu", titre = L["Jeu et groupe"], modules = { "farm", "softInteract", "marqueurs", "swapGroupe", "spyPing" } },
     { cle = "image", titre = L["Graphismes et ambiance"], modules = { "boostFPS", "meteo", "tsquid" } },
 }
 do

@@ -447,7 +447,11 @@ function ListeButin.vitrine()
 end
 
 function ListeButin.apercu(oui)
-    if not copie then return end
+    -- Le menu allume l'aperçu avant de demander la copie : la créer ici.
+    if not copie then
+        if not oui then return end
+        ListeButin.vitrine()
+    end
     local ancre = copie.ancre
     viderTout(copie)
     if oui then

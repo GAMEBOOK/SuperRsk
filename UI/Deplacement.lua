@@ -322,7 +322,7 @@ function Deplacement.ouvert() return actif end
 Deplacement.ALLUME = {
     barreXP = "barreXP", barreRep = "barreRep", barreHonneur = "barreHonneur", butin = "butinListe", swap = "swapGroupeActif", poubelle = "butinPoubelle",
     proposition = "proposerEquipement", barreTir = "tirActif", usure = "usureActif", vh = "vhActif", monnaies = "monnaiesActif",
-    fabrication = "fabActif", agenda = "agendaActif",
+    fabrication = "fabActif", agenda = "agendaActif", farm = "farmActif",
 }
 
 function Deplacement.visible(cle)

@@ -211,6 +211,7 @@ local function demarrer()
     lancer(ns.Fabrication.creer)
     ns.Reglages.ecouter(ns.Fabrication.appliquer)
     lancer(ns.Agenda.creer)
+    lancer(ns.Farm.creer)
     ns.Reglages.ecouter(ns.Agenda.appliquer)
 
     ns.Reglages.ecouter(ns.rappelerDependance)
@@ -350,6 +351,8 @@ SlashCmdList.SUPERGUIDE = function(arg)
         ns.Agenda.basculer()
     elseif arg == "agenda +" or arg == "todo +" then
         ns.Agenda.nouvelleTache()
+    elseif arg == "farm" or arg == "session" then
+        ns.Farm.basculer()
     elseif arg == "tenues" or arg == "tenue" or arg == "sets" or arg == "set" then
         ns.TenuesUI.basculer()
     elseif arg:match("^tenue ") or arg:match("^set ") then
@@ -369,7 +372,7 @@ SlashCmdList.SUPERGUIDE = function(arg)
     elseif arg == "tir" then
         if ns.Tir and ns.Tir.rapport then ns.Tir.rapport() end
     else
-        ns.Jeu.message(L["Commande inconnue : %s (/sg, /sg move, agenda, tir, spe, sacs, peche, menage, dr)."]:format(arg))
+        ns.Jeu.message(L["Commande inconnue : %s (/sg, /sg move, agenda, farm, tir, spe, sacs, peche, menage, dr)."]:format(arg))
         ns.Menu.basculer()
     end
 end

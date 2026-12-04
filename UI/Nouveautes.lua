@@ -24,6 +24,12 @@ end
 
 -- { version, nom, texte, cle (réglage à cocher, facultatif), voir (facultatif) }
 Nouveautes.LISTE = {
+    { version = "1.0.30", nom = L["Session de farm"], cle = "farmActif",
+      texte = L["Démarre une session et farme : tout ce que tu ramasses (ou ton groupe), l'or, la valeur au marchand et à l'hôtel des ventes, et ton gain à l'heure. /sg farm."],
+      voir = ouvrirMenu("module:farm") },
+    { version = "1.0.30", nom = L["Auto Equip : ne plus proposer un objet"],
+      texte = L["Un objet que tu ne veux pas porter ? « Ne plus proposer cet objet » dans la fenêtre d'Auto Equip, avec confirmation. Tout se repropose depuis les réglages."],
+      voir = ouvrirMenu("module:autoEquip") },
     { version = "1.0.29", nom = L["Barre d'honneur"], cle = "barreHonneur",
       texte = L["Ton honneur dans sa propre barre, comme l'XP et la réputation : niveau, progression, honneur par heure."],
       voir = ouvrirMenu("module:barreHonneur") },

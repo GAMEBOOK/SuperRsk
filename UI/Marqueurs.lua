@@ -205,7 +205,11 @@ end
 -- la vraie barre n'est pas touchée.
 function Swap.apercu(oui)
     apercuSwap = oui and true or false
-    if not copieSwap then return end
+    -- Le menu allume l'aperçu avant de demander la copie : la créer ici.
+    if not copieSwap then
+        if not apercuSwap then return end
+        Swap.vitrine()
+    end
     local w = copieSwap
     if apercuSwap then
         w:Show()

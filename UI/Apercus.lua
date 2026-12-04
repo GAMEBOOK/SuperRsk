@@ -301,6 +301,27 @@ end, function(f, t)
     f.soleil:SetAlpha(vie(t, 2.0, 3.5))
 end)
 
+-- Session de farm : le butin arrive, le compte monte.
+Apercus.definir("farm", 4.5, function(f)
+    f.objets = {}
+    local chemins = { "INV_Fabric_Linen_01", "INV_Misc_Pelt_Wolf_01", "INV_Ore_Copper_01", "INV_Misc_Gem_Variety_01" }
+    for i, c in ipairs(chemins) do
+        local o = icone(f, ICONES .. c, 26)
+        o:SetPoint("LEFT", 24 + (i - 1) * 34, 8)
+        f.objets[i] = o
+    end
+    f.titre = texte(f, "libelle", "textePale", L["PAR HEURE"])
+    f.titre:SetPoint("TOPRIGHT", -24, -18)
+    f.valeur = texte(f, "titre", "vert", "")
+    f.valeur:SetPoint("TOPRIGHT", f.titre, "BOTTOMRIGHT", 0, -6)
+    f.mot = texte(f, "petit", "texteDoux", L["Session de farm"])
+    f.mot:SetPoint("BOTTOMLEFT", 24, 16)
+end, function(f, t)
+    for i, o in ipairs(f.objets) do o:SetAlpha(vie(t, 0.3 + (i - 1) * 0.6, 3.9)) end
+    local c = math.floor(entre(t, 0.3, 3) * 42 * 10000)
+    f.valeur:SetText(ns.Farm and ns.Farm.texteOr and ns.Farm.texteOr(c) or tostring(c))
+end)
+
 ---------------------------------------------------------------------------
 -- Branchement : chaque module qui a une scène et pas encore d'aperçu.
 ---------------------------------------------------------------------------

@@ -208,7 +208,20 @@ function Equipement.eligible(objet, ctx)
         local max = ctx.boeMax or 2
         if max == 0 or (objet.qualite or 0) > max then return false end
     end
+    if ctx.jamais and ctx.jamais[Equipement.cleObjet(objet.lien)] then return false end
     return not (ctx.refuses and ctx.refuses[objet.lien])
+end
+
+-- « Ne plus proposer » : retenu par objet (son ID, pas son lien : le même
+-- objet avec un autre enchantement reste écarté), pour ce personnage.
+function Equipement.cleObjet(lien)
+    return lien and (tonumber(lien:match("item:(%d+)")) or lien)
+end
+
+function Equipement.jamais()
+    SuperGuideCharDB = SuperGuideCharDB or {}
+    SuperGuideCharDB.equipJamais = SuperGuideCharDB.equipJamais or {}
+    return SuperGuideCharDB.equipJamais
 end
 
 ---------------------------------------------------------------------------
@@ -494,7 +507,8 @@ end
 
 function Equipement.contexte()
     local boeMax = ns.Reglages and tonumber(ns.Reglages.get("equipBoE")) or 2
-    return { niveau = ns.Jeu.niveau(), boeMax = boeMax, refuses = refuses, classe = ns.Jeu.joueur().classe }
+    return { niveau = ns.Jeu.niveau(), boeMax = boeMax, refuses = refuses, classe = ns.Jeu.joueur().classe,
+             jamais = Equipement.jamais() }
 end
 
 function Equipement.verifier()
@@ -551,6 +565,33 @@ function Equipement.repondre(oui)
     end
     table.remove(file, 1)
     montrer(file[1])
+end
+
+-- « Ne plus proposer » confirmé : l'objet sort de la file et n'y revient
+-- plus (la flèche des sacs, elle, informe toujours).
+function Equipement.nePlusProposer(lien)
+    local c = Equipement.cleObjet(lien)
+    if not c then return end
+    Equipement.jamais()[c] = true
+    local reste = {}
+    for _, t in ipairs(file) do
+        if Equipement.cleObjet(t.objet.lien) ~= c then reste[#reste + 1] = t end
+    end
+    file = reste
+    montrer(file[1])
+    ns.Jeu.message(L["Auto Equip : %s ne sera plus proposé."]:format(lien))
+end
+
+-- Objets écartés pour de bon : combien, et tout reproposer.
+function Equipement.nombreJamais()
+    local n = 0
+    for _ in pairs(Equipement.jamais()) do n = n + 1 end
+    return n
+end
+
+function Equipement.reproposer()
+    SuperGuideCharDB.equipJamais = {}
+    Equipement.verifier()
 end
 
 ---------------------------------------------------------------------------

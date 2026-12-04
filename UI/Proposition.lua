@@ -10,14 +10,14 @@ ns.Proposition = Proposition
 
 local L = ns.L or setmetatable({}, { __index = function(_, k) return k end })
 
-local LARGEUR, HAUTEUR = 320, 92
+local LARGEUR, HAUTEUR = 320, 110
 
 local cadre, copie, courante
 local apercu = false
 
 -- Fabrique une fenêtre : fond, titre, ligne, boutons Non / Oui, compteur.
 -- Sans rappels (la copie) : rien ne réagit, les boutons sont des dessins.
-local function construire(nom, surOui, surNon)
+local function construire(nom, surOui, surNon, surJamais)
     local T, C = ns.Theme, ns.Controles
     local w = CreateFrame("Frame", nom, UIParent)
     w:SetSize(LARGEUR, HAUTEUR)
@@ -37,6 +37,22 @@ local function construire(nom, surOui, surNon)
     w.ligne:SetPoint("TOPRIGHT", w.zone, "BOTTOMRIGHT", 0, -6)
     w.ligne:SetWordWrap(false)
 
+    -- « Ne plus proposer » : petit lien sous la ligne, confirmé avant.
+    w.jamais = CreateFrame("Button", nil, w)
+    w.jamais:SetPoint("TOPLEFT", w.ligne, "BOTTOMLEFT", 0, -6)
+    w.jamais:SetHeight(14)
+    w.jamais.texte = C.texte(w.jamais, "petit", "texteDoux")
+    w.jamais.texte:SetPoint("LEFT")
+    w.jamais.texte:SetText(L["Ne plus proposer cet objet"])
+    w.jamais:SetWidth((w.jamais.texte:GetStringWidth() or 140) + 4)
+    if surJamais then
+        w.jamais:SetScript("OnClick", surJamais)
+        w.jamais:SetScript("OnEnter", function(self) self.texte:SetTextColor(T.rgb("rouge")) end)
+        w.jamais:SetScript("OnLeave", function(self) self.texte:SetTextColor(T.rgb("texteDoux")) end)
+    else
+        w.jamais:EnableMouse(false)
+    end
+
     local non = C.bouton(w, L["Non"], "texteDoux", surNon, 90)
     non:SetPoint("BOTTOMRIGHT", -12, 10)
     local oui = C.bouton(w, L["Oui"], "vert", surOui, 90)
@@ -53,7 +69,17 @@ end
 function Proposition.creer()
     cadre = construire("SuperGuideProposition",
         function() ns.Equipement.repondre(true) end,
-        function() ns.Equipement.repondre(false) end)
+        function() ns.Equipement.repondre(false) end,
+        function()
+            if not courante then return end
+            local lien = courante.objet.lien
+            local faire = function() ns.Equipement.nePlusProposer(lien) end
+            if ns.Menu and ns.Menu.confirmer then
+                ns.Menu.confirmer(L["Ne plus jamais proposer %s ? Tu pourras le reproposer depuis les réglages d'Auto Equip."]:format(lien), faire)
+            else
+                faire()
+            end
+        end)
     cadre:SetPoint("TOP", UIParent, "TOP", 0, -160)
     cadre:EnableMouse(true)
     if ns.Deplacement then
@@ -111,6 +137,9 @@ local EXEMPLE = { objet = { lien = "|cff1eff00[Arc long renforcé]|r" }, gain = 
 -- Copie montrée dans la bannière d'aperçu du menu (la vraie reste en place).
 function Proposition.vitrine()
     if not copie then copie = construire(nil) end
+    -- Le menu allume l'aperçu avant de demander la copie : à la première
+    -- ouverture, elle n'existait pas encore et restait vide.
+    if apercu then rendre(copie, EXEMPLE) end
     return copie, "proposition", true
 end
 

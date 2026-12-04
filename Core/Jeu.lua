@@ -551,12 +551,23 @@ end
 function Jeu.vendre(sac, case) C_Container.UseContainerItem(sac, case) end
 
 -- Prix à l'hôtel des ventes (pièce unique, en cuivre) d'après le dernier scan
--- d'Auctionator s'il est installé ; nil sans scan.
+-- d'Auctionator, sinon de TSM (prix du marché) ; nil sans scan.
 function Jeu.prixHV(lien)
+    if type(lien) ~= "string" then return nil end
     local api = Auctionator and Auctionator.API and Auctionator.API.v1
-    if not (api and api.GetAuctionPriceByItemLink and type(lien) == "string") then return nil end
-    local ok, p = pcall(api.GetAuctionPriceByItemLink, "SuperRsk", lien)
-    return ok and tonumber(p) or nil
+    if api and api.GetAuctionPriceByItemLink then
+        local ok, p = pcall(api.GetAuctionPriceByItemLink, "SuperRsk", lien)
+        if ok and tonumber(p) and tonumber(p) > 0 then return tonumber(p) end
+    end
+    local tsm = TSM_API
+    if tsm and tsm.GetCustomPriceValue and tsm.ToItemString then
+        local ok, chaine = pcall(tsm.ToItemString, lien)
+        if ok and chaine then
+            local ok2, p = pcall(tsm.GetCustomPriceValue, "DBMarket", chaine)
+            if ok2 and tonumber(p) and tonumber(p) > 0 then return tonumber(p) end
+        end
+    end
+    return nil
 end
 
 -- Places libres dans les sacs normaux (ni carquois, ni sacs de métier).
