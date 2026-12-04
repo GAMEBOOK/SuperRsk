@@ -183,12 +183,27 @@ local function rendre(w, h)
     local frac = fait / total
     if frac > 0 then remplissage:SetWidth(frac * largeur); remplissage:Show() else remplissage:Hide() end
     w.etincelle:SetShown(frac > 0 and frac < 1)
-    txt.nom:SetText(L["Honneur"])
     local niveau = L["Niveau %d"]:format(h.niveau or 0)
-    if auMax then
+    if h.classique then
+        -- Rangs JcJ : rang et avancée vers le suivant ; honneur et VH du jour.
+        txt.nom:SetText(h.nomRang or L["Honneur"])
+        txt.centre:SetText(L["Aujourd'hui : %s honneur (%d VH)"]:format(X().nombre(h.jour or 0, sep), h.jourVH or 0))
+        -- À droite : rang (s'il existe), points d'honneur, pourcentage s'il a un sens.
+        local morceaux = {}
+        if (h.niveau or 0) > 0 then morceaux[#morceaux + 1] = L["Rang %d"]:format(h.niveau) end
+        if h.plafond then
+            morceaux[#morceaux + 1] = L["%s / %s honneur"]:format(X().nombre(h.points, sep), X().nombre(h.plafond, sep))
+        elseif h.points then
+            morceaux[#morceaux + 1] = L["%s honneur"]:format(X().nombre(h.points, sep))
+        end
+        if h.avance or h.plafond then morceaux[#morceaux + 1] = X().pct(X().pourcent(fait, total), fr) end
+        txt.rang:SetText(table.concat(morceaux, "  "))
+    elseif auMax then
+        txt.nom:SetText(L["Honneur"])
         txt.centre:SetText("")
         txt.rang:SetText(niveau)
     else
+        txt.nom:SetText(L["Honneur"])
         txt.centre:SetText(("%s / %s (%s)"):format(X().nombre(fait, sep), X().nombre(total, sep),
             X().nombre(total - fait, sep)))
         txt.rang:SetText(niveau .. "  " .. X().pct(X().pourcent(fait, total), fr))
@@ -204,7 +219,11 @@ local function rendre(w, h)
         txt.bas1:SetText(L["Session : +%s (%s)"]:format(X().nombre(session.gagne or 0, sep),
             X().duree(maintenant - (session.debut or maintenant))))
     end
-    if vis.bas2 then
+    if vis.bas2 and h.classique then
+        txt.bas2:ClearAllPoints()
+        txt.bas2:SetPoint("TOPRIGHT", w, "TOPRIGHT", -4, y.bas)
+        txt.bas2:SetText(L["Semaine : %s honneur (%d VH)"]:format(X().nombre(h.semaine or 0, sep), h.semaineVH or 0))
+    elseif vis.bas2 then
         txt.bas2:ClearAllPoints()
         txt.bas2:SetPoint("TOPRIGHT", w, "TOPRIGHT", -4, y.bas)
         local parHeure, secondes = X().rythme(session, maintenant, total - fait)
@@ -229,7 +248,8 @@ function BarreHonneur.maj()
     if not copie then return end
     if not apercu then copie:Hide(); return end
     -- Client sans honneur lisible (ou mode photo) : un exemple, copie seulement.
-    local exemple = h or { niveau = 12, valeur = 3150, max = 5500 }
+    local exemple = h or { classique = true, niveau = 0, points = 3399, plafond = 25000, valeur = 3399, max = 25000,
+                           jour = 1240, jourVH = 31, semaine = 8650, semaineVH = 212 }
     rendre(copie, exemple)
     copie:SetAlpha(not R("barreHonneur") and 0.6 or 1)
 end
@@ -239,7 +259,9 @@ function BarreHonneur.tic()
     if (cadre and cadre:IsShown()) or (copie and apercu) then BarreHonneur.maj() end
 end
 
-BarreHonneur.EVENEMENTS = { "HONOR_XP_UPDATE", "HONOR_LEVEL_UPDATE", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED" }
+BarreHonneur.EVENEMENTS = { "HONOR_XP_UPDATE", "HONOR_LEVEL_UPDATE", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED",
+    "PLAYER_PVP_KILLS_CHANGED", "PLAYER_PVP_RANK_CHANGED", "CHAT_MSG_COMBAT_HONOR_GAIN", "HONOR_CURRENCY_UPDATE",
+    "CURRENCY_DISPLAY_UPDATE" }
 
 function BarreHonneur.surEvenement(e, ...)
     if e == "PLAYER_ENTERING_WORLD" then

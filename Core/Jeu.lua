@@ -359,13 +359,60 @@ end
 
 ---------------------------------------------------------------------------
 -- Honneur (barre d'honneur) : { niveau, valeur, max } ou nil si le client
--- ne le donne pas.
+-- ne le donne pas. Client classique (WoW Forever) : pas de niveaux
+-- d'honneur mais les rangs JcJ ; le relevé dit alors classique = true, le
+-- rang (niveau, nomRang), l'avancée vers le rang suivant (valeur / max),
+-- l'honneur et les VH du jour et de la semaine, les points d'honneur.
 ---------------------------------------------------------------------------
 
+local function nombre(f, ...)
+    if not f then return nil end
+    local ok, a, b, c = pcall(f, ...)
+    if not ok then return nil end
+    local function n(v) if secret(v) then return nil end return tonumber(v) end
+    return n(a), n(b), n(c)
+end
+
+local function honneurClassique()
+    -- Avancée vers le rang suivant si le jeu la donne ; WoW Forever n'a pas
+    -- les rangs (vérifié en jeu) : les points d'honneur face au plafond.
+    local prog = nombre(GetPVPRankProgress)
+    local h = { classique = true, niveau = 0, valeur = 0, max = 0 }
+    if prog then
+        h.avance, h.valeur, h.max = true, math.floor(math.max(0, math.min(prog, 1)) * 10000), 10000
+    end
+    if UnitPVPRank and GetPVPRankInfo then
+        local ok, id = pcall(UnitPVPRank, "player")
+        if ok and not secret(id) and tonumber(id) and id > 0 then
+            local ok2, nom, num = pcall(GetPVPRankInfo, id)
+            if ok2 and not secret(nom) and type(nom) == "string" and nom ~= "" then h.nomRang = nom end
+            if ok2 and not secret(num) and tonumber(num) and num > 0 then h.niveau = num end
+        end
+    end
+    h.jourVH, h.jour = nombre(GetPVPSessionStats)
+    h.semaineVH, h.semaine = nombre(GetPVPThisWeekStats)
+    if C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo then
+        local ok, c = pcall(C_CurrencyInfo.GetCurrencyInfo, 1792)
+        if ok and type(c) == "table" and not secret(c.quantity) then
+            h.points = tonumber(c.quantity)
+            local cap = not secret(c.maxQuantity) and tonumber(c.maxQuantity) or 0
+            if not h.avance and h.points and cap > 0 then h.plafond, h.valeur, h.max = cap, h.points, cap end
+        end
+    end
+    if not (prog or h.jour or h.semaine or h.points) then return nil end
+    return h
+end
+
 function Jeu.honneur()
-    if not (UnitHonor and UnitHonorMax) then return nil end
-    local ok, v, mx = pcall(function() return UnitHonor("player"), UnitHonorMax("player") end)
-    if not ok or type(v) ~= "number" or type(mx) ~= "number" or secret(v) or secret(mx) then return nil end
+    if GetPVPRankProgress then return honneurClassique() end
+    local ok, v, mx = false, nil, nil
+    if UnitHonor and UnitHonorMax then
+        ok, v, mx = pcall(function() return UnitHonor("player"), UnitHonorMax("player") end)
+    end
+    -- Pas de niveaux d'honneur lisibles : honneur du client classique.
+    if not ok or type(v) ~= "number" or type(mx) ~= "number" or secret(v) or secret(mx) or mx <= 0 then
+        return honneurClassique()
+    end
     local niveau = UnitHonorLevel and UnitHonorLevel("player") or 0
     if type(niveau) ~= "number" or secret(niveau) then niveau = 0 end
     return { niveau = niveau, valeur = v, max = mx }

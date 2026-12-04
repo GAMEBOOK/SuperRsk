@@ -164,7 +164,7 @@ Reglages.MODULES = {
     { nom = "barreHonneur", titre = L["Barre d'honneur"], interrupteur = "barreHonneur", deplacer = true,
       apercu = function(oui) if ns.BarreHonneur and ns.BarreHonneur.apercu then ns.BarreHonneur.apercu(oui) end end,
       vitrine = function() if ns.BarreHonneur and ns.BarreHonneur.vitrine then return ns.BarreHonneur.vitrine() end end,
-      desc = L["Ton honneur dans une barre à part, comme l'XP et la réputation : ton niveau d'honneur, où tu en es, ce que tu as gagné et le temps jusqu'au niveau suivant."],
+      desc = L["Ton honneur dans une barre à part, comme l'XP et la réputation : ton rang JcJ, ton avancée vers le rang suivant, l'honneur et les victoires du jour et de la semaine."],
       categories = {
         { titre = L["Barre"], options = {
             { cle = "barreHonneur", type = "case", libelle = L["Afficher la barre d'honneur"] },
