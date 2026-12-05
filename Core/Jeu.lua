@@ -1773,7 +1773,8 @@ end
 -- Message système « X a été réinitialisé » (dans la langue du client).
 function Jeu.estMessageReset(texte)
     local g = _G.INSTANCE_RESET_SUCCESS
-    if type(texte) ~= "string" or type(g) ~= "string" then return false end
+    texte = Jeu.lisible(texte)
+    if not texte or type(g) ~= "string" then return false end
     local motif = g:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%%%s", ".+")
     return texte:find("^" .. motif .. "$") ~= nil
 end
