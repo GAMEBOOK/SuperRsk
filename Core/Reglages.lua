@@ -436,7 +436,7 @@ Reglages.MODULES = {
             { cle = "agendaHonneur", type = "case", libelle = L["Honneur gagné cette semaine"] },
             { cle = "agendaRaids", type = "case", libelle = L["Raids verrouillés"] },
             { cle = "agendaMetiers", type = "case", libelle = L["Recharges de métier"],
-              info = L["Transmutation, étoffe lunaire, cuir robuste traité, salière : seulement celles que ton perso connaît."] },
+              info = L["Transmutation, étoffe lunaire, salière : seulement celles que ton perso connaît."] },
             { cle = "agendaTaches", type = "case", libelle = L["Mes tâches"] },
             { cle = "agendaInstances", type = "case", libelle = L["Limite d'instances (5 par heure)"],
               info = L["Le jeu bloque après 5 instances en une heure (30 par jour). Revenir dans la même ne compte pas."] },

@@ -36,7 +36,6 @@ Agenda.METIERS = {
     { cle = "transmutation", libelle = L["Transmutation"], icone = 17187,
       sorts = { 17187, 11479, 11480, 17559, 17560, 17561, 17562, 17563, 17564, 17565, 17566, 25146 } },
     { cle = "etoffe", sort = 18560, sorts = { 18560 }, libelle = L["Étoffe lunaire"] },
-    { cle = "cuir", sort = 19047, sorts = { 19047 }, libelle = L["Cuir robuste traité"] },
     { cle = "sel", objet = 15846, libelle = L["Salière"] },
 }
 
