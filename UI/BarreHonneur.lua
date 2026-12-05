@@ -42,8 +42,12 @@ local function compter(h)
     etat.dernier = h
 end
 
+-- Client sans vrais niveaux d'honneur (WoW Forever) : la barre d'honneur du
+-- jeu affiche un faux « 0 / 5500 » (niveau 1), cachée même sans notre barre.
+local fauxNiveau = false
+
 local function masquerBlizzard()
-    local oui = R("barreHonneur") == true and R("honMasquerBlizzard") ~= false
+    local oui = (R("barreHonneur") == true or fauxNiveau) and R("honMasquerBlizzard") ~= false
     blizzardEnAttente = ns.Jeu.barreJeuCachee(oui, "honneur") == false
 end
 
@@ -238,6 +242,8 @@ end
 function BarreHonneur.maj()
     if not cadre then return end
     local h = ns.Jeu.honneur()
+    local faux = h ~= nil and h.classique == true
+    if faux ~= fauxNiveau then fauxNiveau = faux; masquerBlizzard() end
     compter(h)
     if R("barreHonneur") and h then
         rendre(cadre, h)
@@ -256,6 +262,8 @@ end
 
 -- Minuteur : la durée de session et le rythme avancent.
 function BarreHonneur.tic()
+    -- Filet : la barre du jeu revient parfois sans prévenir (vu en jeu).
+    if ns.Jeu.reglerBarresJeu then ns.Jeu.reglerBarresJeu() end
     if (cadre and cadre:IsShown()) or (copie and apercu) then BarreHonneur.maj() end
 end
 

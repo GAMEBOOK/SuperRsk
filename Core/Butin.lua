@@ -47,9 +47,13 @@ function Butin.decision(slot, seuil, tient)
 end
 
 -- Message de butin du chat : lien de l'objet et quantité (1 si absente).
+-- La quantité est le « x3 » collé au lien (« %sx%d » dans toutes les
+-- langues du jeu) : le message de Forever porte d'autres nombres (vu en jeu,
+-- « +38776579 »), jamais pris pour une quantité.
 function Butin.lireMessage(msg)
-    local lien = msg:match("(|c.-|h|r)")
-    if not lien then return nil, nil end
-    local reste = msg:gsub("|c.-|h|r", "")
-    return lien, tonumber(reste:match("(%d+)")) or 1
+    if type(msg) ~= "string" then return nil, nil end
+    local debut, fin = msg:find("|c[^|]*|H.-|h|r")
+    if not debut then return nil, nil end
+    local n = tonumber(msg:match("^%s*[xX]%s*(%d+)", fin + 1))
+    return msg:sub(debut, fin), (n and n >= 1) and n or 1
 end

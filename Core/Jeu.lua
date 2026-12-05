@@ -353,9 +353,25 @@ function Jeu.barreJeuCachee(oui, quoi)
         accroches.gestion = true
         hooksecurefunc(m, "UpdateBarsShown", toutRegler)
     end
+    -- Le conteneur peut changer de barre sans se remontrer (pas d'OnShow) :
+    -- on revoit aussi quand il change de barre montrée.
+    for nom in pairs(CONTENEUR) do
+        local f = _G[nom]
+        if f and hooksecurefunc and not accroches[nom .. "Barre"] then
+            for _, fn in ipairs({ "SetShownBar", "UpdateShownState" }) do
+                if type(f[fn]) == "function" then
+                    accroches[nom .. "Barre"] = true
+                    hooksecurefunc(f, fn, toutRegler)
+                end
+            end
+        end
+    end
     toutRegler()
     return true
 end
+
+-- Revoit les barres du jeu à cacher (filet : appelé régulièrement).
+function Jeu.reglerBarresJeu() toutRegler() end
 
 ---------------------------------------------------------------------------
 -- Honneur (barre d'honneur) : { niveau, valeur, max } ou nil si le client
@@ -405,6 +421,10 @@ end
 
 function Jeu.honneur()
     if GetPVPRankProgress then return honneurClassique() end
+    -- WoW Forever donne un faux niveau d'honneur (niveau 1, 0 / 5500, vu en
+    -- jeu) : dès que les points d'honneur sont lisibles, eux font foi.
+    local c = honneurClassique()
+    if c and c.points then return c end
     local ok, v, mx = false, nil, nil
     if UnitHonor and UnitHonorMax then
         ok, v, mx = pcall(function() return UnitHonor("player"), UnitHonorMax("player") end)
