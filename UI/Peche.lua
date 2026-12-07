@@ -477,7 +477,7 @@ local function surMessageButin(msg, ...)
     if not lisible(msg) then return end
     local auteur = select(4, ...)
     if ns.ListeButin and ns.ListeButin.estMoi and not ns.ListeButin.estMoi(auteur) then return end
-    local lien, nombre = ns.Butin.lireMessage(msg)
+    local lien, nombre = ns.ListeButin.lireMien(msg)
     if not (lien and lien:find("|Hitem:", 1, true)) then return end
     local id, _, _, _, ic = C_Item.GetItemInfoInstant(lien)
     Peche.noterPrise({ { id = id, lien = lien, icone = ic, nombre = nombre } }, priseComptee)

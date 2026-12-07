@@ -291,10 +291,23 @@ end
 
 local function secret(v) return issecretvalue and issecretvalue(v) end
 
+-- Butin qui t'arrive vraiment : lien et nombre, d'après les phrases du jeu
+-- (« Vous recevez le butin : %s », dans la langue du client). Les jets
+-- (« a choisi Cupidité », « a gagné ») et le butin des autres : nil (vu en
+-- jeu : un objet gagné par un autre s'affichait deux fois chez nous).
+function ListeButin.lireMien(msg)
+    if secret(msg) or type(msg) ~= "string" or not (ns.Farm and ns.Farm.lireButin) then return nil end
+    local qui, lien, n = ns.Farm.lireButin(msg, { LOOT_ITEM_SELF = LOOT_ITEM_SELF,
+        LOOT_ITEM_SELF_MULTIPLE = LOOT_ITEM_SELF_MULTIPLE, LOOT_ITEM = LOOT_ITEM, LOOT_ITEM_MULTIPLE = LOOT_ITEM_MULTIPLE })
+    if not lien then return nil end
+    if qui ~= "" and not ListeButin.estMoi(qui) then return nil end
+    return lien, n
+end
+
 -- Le message vise-t-il un objet du corps ? Alors on l'affiche (une fois).
-local function surMessage(msg, compare)
+local function surMessage(msg, compare, lire)
     if secret(msg) then return end
-    local lien, nombre = ns.Butin.lireMessage(msg)
+    local lien, nombre = (lire or ns.Butin.lireMessage)(msg)
     if not lien then return end
     for i, d in pairs(corps) do
         if compare(d, lien) then
@@ -343,7 +356,7 @@ end
 function REACTIONS.CHAT_MSG_LOOT(msg, ...)
     local auteur = select(4, ...)
     if not ListeButin.estMoi(auteur) then return end
-    surMessage(msg, function(d, lien) return d.lien == lien end)
+    surMessage(msg, function(d, lien) return d.lien == lien end, ListeButin.lireMien)
 end
 
 function REACTIONS.CHAT_MSG_CURRENCY(msg)
