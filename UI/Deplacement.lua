@@ -10,18 +10,26 @@ ns.Deplacement = Deplacement
 local L = ns.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local PAS, SEUIL = 32, 8
+-- Écart entre deux blocs posés côte à côte ou l'un sous l'autre.
+local ECART = 6
 
 ---------------------------------------------------------------------------
 -- Calculs purs
 ---------------------------------------------------------------------------
 
 -- Plus petit décalage qui pose un des repères (bords, centre) sur une ligne.
+-- Une ligne est un nombre (tous les repères s'y posent) ou { v, r } : seul
+-- le repère r s'y pose (-1 bord bas/gauche, 0 centre, 1 bord haut/droit).
 local function caler(c, demi, lignes, seuil)
     local mieux
-    for _, v in ipairs(lignes) do
-        for _, repere in ipairs({ c - demi, c, c + demi }) do
-            local d = v - repere
-            if math.abs(d) <= seuil and (not mieux or math.abs(d) < math.abs(mieux)) then mieux = d end
+    for _, ligne in ipairs(lignes) do
+        local v, seul = ligne, nil
+        if type(ligne) == "table" then v, seul = ligne[1], ligne[2] end
+        for r = -1, 1 do
+            if seul == nil or seul == r then
+                local d = v - (c + r * demi)
+                if math.abs(d) <= seuil and (not mieux or math.abs(d) < math.abs(mieux)) then mieux = d end
+            end
         end
     end
     return c + (mieux or 0)
@@ -40,9 +48,18 @@ function Deplacement.lignes(pas, demiL, demiH, autres, grille)
         for i = 1, math.floor(demiL / pas) do l.x[#l.x + 1] = i * pas; l.x[#l.x + 1] = -i * pas end
         for i = 1, math.floor(demiH / pas) do l.y[#l.y + 1] = i * pas; l.y[#l.y + 1] = -i * pas end
     end
+    -- Un autre cadre : ses bords alignés avec les miens (gauche sur gauche,
+    -- centre sur centre…), ou posé à côté avec un écart régulier, jamais
+    -- collé (vu en jeu : on n'arrivait pas à garder la petite marge).
     for _, a in ipairs(autres or {}) do
-        for _, v in ipairs({ a.x - a.l / 2, a.x, a.x + a.l / 2 }) do l.x[#l.x + 1] = v end
-        for _, v in ipairs({ a.y - a.h / 2, a.y, a.y + a.h / 2 }) do l.y[#l.y + 1] = v end
+        for _, k in ipairs({ { "x", a.x, a.l / 2 }, { "y", a.y, a.h / 2 } }) do
+            local t, c, demi = l[k[1]], k[2], k[3]
+            t[#t + 1] = { c - demi, -1 }
+            t[#t + 1] = { c, 0 }
+            t[#t + 1] = { c + demi, 1 }
+            t[#t + 1] = { c + demi + ECART, -1 }
+            t[#t + 1] = { c - demi - ECART, 1 }
+        end
     end
     return l
 end
@@ -126,6 +143,15 @@ function Deplacement.inscrire(cadre, nom, cle, defaut, libre)
         self.sgGlisse = nil
         self:StopMovingOrSizing()
         local r = rect(i)
+        -- Aimant aussi au glisser direct : bords alignés, écart régulier.
+        if ns.Reglages.get("deplAimant") then
+            local autres = {}
+            for _, a in ipairs(inscrits) do
+                if a ~= i and a.cadre:IsShown() then autres[#autres + 1] = rect(a) end
+            end
+            local lignes = Deplacement.lignes(PAS, 0, 0, autres, false)
+            r.x, r.y = Deplacement.aimanter(r, lignes, SEUIL)
+        end
         poser(self, r.x, r.y)
         SuperGuideDB.positions = SuperGuideDB.positions or {}
         SuperGuideDB.positions[cle] = { r.x, r.y }

@@ -57,6 +57,8 @@ local function rendre(w, e, exemple)
     local extra = (nom and nom ~= false) and math.min(160, (w.nom:GetStringWidth() or 0)) + 10 or 0
     w.texte:ClearAllPoints()
     w.nom:ClearAllPoints()
+    -- Même gabarit que les autres blocs : 32 de haut, icône 16, marge 10.
+    local l
     if style == "texte" then
         -- Libellé au choix (ou aucun : seulement le pourcentage).
         local libre = R("usureTexteLibelle")
@@ -66,18 +68,25 @@ local function rendre(w, e, exemple)
         w.titre:SetPoint("LEFT", 10, 0)
         local lt = avecLibelle and (w.titre:GetStringWidth() or 60) + 10 or 0
         local lp = w.texte:GetStringWidth() or 40
-        w:SetSize(math.max(56, lt + lp + 20), 26)
+        l = math.max(56, lt + lp + 20)
         if avecLibelle then w.texte:SetPoint("RIGHT", -10, 0) else w.texte:SetPoint("CENTER") end
     elseif style == "barre" then
-        w:SetSize(150 + extra, 34)
-        w.texte:SetPoint("TOPLEFT", w.icone, "TOPRIGHT", 8, 0)
-        w.nom:SetPoint("LEFT", w.icone, "RIGHT", 112, 0)
+        l = 10 + 16 + 4 + 96 + 10 + extra
+        w.texte:SetPoint("BOTTOMLEFT", w.fondBarre, "TOPLEFT", 0, 2)
+        w.nom:SetPoint("LEFT", w.fondBarre, "RIGHT", 10, 3)
         w.barre:SetWidth(math.max(1, 96 * e.pourcent / 100))
         w.barre:SetColorTexture(r, g, b)
     else
-        w:SetSize(86 + extra, 34)
-        w.texte:SetPoint("LEFT", w.icone, "RIGHT", 8, 0)
-        w.nom:SetPoint("LEFT", w.icone, "RIGHT", 58, 0)
+        local lp = w.texte:GetStringWidth() or 36
+        l = 10 + 16 + 4 + lp + 10 + extra
+        w.texte:SetPoint("LEFT", w.icone, "RIGHT", 4, 0)
+        w.nom:SetPoint("LEFT", w.texte, "RIGHT", 10, 0)
+    end
+    -- Le vrai widget garde son bord gauche quand sa largeur change.
+    if w == widget and ns.Deplacement and ns.Deplacement.redimensionner then
+        ns.Deplacement.redimensionner(w, "usure", l, 32)
+    else
+        w:SetSize(l, 32)
     end
     w:Show()
 end
@@ -99,16 +108,16 @@ end
 local function construire(nom)
     local T, C = ns.Theme, ns.Controles
     local w = CreateFrame("Frame", nom, UIParent)
-    w:SetSize(86, 34)
+    w:SetSize(86, 32)
     w:SetFrameStrata("MEDIUM")
     w:SetClampedToScreen(true)
     w.fondTex, w.bordTex = T.fond(w, "panneau", 1, "bordFort")
     w.icone = w:CreateTexture(nil, "ARTWORK")
-    w.icone:SetSize(26, 26)
-    w.icone:SetPoint("LEFT", 4, 0)
+    w.icone:SetSize(16, 16)
+    w.icone:SetPoint("LEFT", 10, 0)
     w.icone:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     w.texte = w:CreateFontString(nil, "OVERLAY")
-    w.texte:SetFont(T.MEDIA .. "Polices\\Archivo-BoldCondensed.ttf", 16, "")
+    w.texte:SetFont(T.MEDIA .. "Polices\\Archivo-BoldCondensed.ttf", 14, "")
     w.nom = C.texte(w, "petit", "texte")
     w.nom:SetWidth(160)
     w.nom:SetJustifyH("LEFT")
@@ -117,10 +126,10 @@ local function construire(nom)
     w.titre:SetText(L["Équipement"])
     w.fondBarre = w:CreateTexture(nil, "ARTWORK")
     w.fondBarre:SetColorTexture(T.rgb("sombre"))
-    w.fondBarre:SetSize(96, 5)
-    w.fondBarre:SetPoint("BOTTOMLEFT", w.icone, "BOTTOMRIGHT", 8, 2)
+    w.fondBarre:SetSize(96, 4)
+    w.fondBarre:SetPoint("BOTTOMLEFT", w.icone, "BOTTOMRIGHT", 4, -2)
     w.barre = w:CreateTexture(nil, "OVERLAY")
-    w.barre:SetHeight(5)
+    w.barre:SetHeight(4)
     w.barre:SetPoint("LEFT", w.fondBarre, "LEFT")
     w:Hide()
     return w

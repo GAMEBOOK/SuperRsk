@@ -1639,7 +1639,7 @@ end
 
 ---------------------------------------------------------------------------
 -- Agenda : resets, quêtes, monnaies, recharges, verrous et entrées
--- d'instance, calendrier. Tout est protégé : une API absente rend nil.
+-- d'instance. Tout est protégé : une API absente rend nil.
 ---------------------------------------------------------------------------
 
 function Jeu.maintenant() return time and time() or 0 end
@@ -1654,12 +1654,23 @@ function Jeu.secondesResetSemaine() return secondes("GetSecondsUntilWeeklyReset"
 function Jeu.secondesResetJour() return secondes("GetSecondsUntilDailyReset") end
 
 -- « Nom-Royaume », nom seul, classe (MAGE...), niveau.
+-- Clé « Prénom-Royaume » (inchangée : les données déjà notées restent) et
+-- nom montré : le nom complet sur Forever (« Claude Sonnet », vu en jeu).
 function Jeu.perso()
-    local nom = Jeu.lisible(UnitName and UnitName("player") or nil)
+    if not UnitName then return nil end
+    local premier, second = UnitName("player")
+    local nom = Jeu.lisible(premier)
     if not nom then return nil end
+    -- Pour soi, UnitName ne donne que le prénom sur Forever ; le nom de
+    -- famille vient de UnitFullName (vu en jeu : « Claude », « Sonnet »).
+    if not Jeu.lisible(second) and UnitFullName then
+        local ok, _, s2 = pcall(UnitFullName, "player")
+        if ok then second = s2 end
+    end
     local royaume = Jeu.lisible(GetRealmName and GetRealmName() or nil) or "?"
     local _, classe = UnitClass("player")
-    return nom .. "-" .. royaume, nom, classe, UnitLevel("player")
+    local complet = ns.SwapGroupe and ns.SwapGroupe.nomComplet and ns.SwapGroupe.nomComplet(nom, Jeu.lisible(second))
+    return nom .. "-" .. royaume, complet or nom, classe, UnitLevel("player")
 end
 
 -- Quantité et nom d'une monnaie (nil si le jeu ne la connaît pas).
@@ -1779,47 +1790,3 @@ function Jeu.estMessageReset(texte)
     return texte:find("^" .. motif .. "$") ~= nil
 end
 
--- Foire de Sombrelune d'après le calendrier du jeu : { ouverte, quand }
--- (quand = fin si ouverte, sinon début, en secondes depuis 1970), ou nil.
--- L'événement est reconnu par le nom de la faction de la Foire (909) que
--- donne le jeu dans sa langue, jamais par un mot écrit à la main.
-function Jeu.ouvrirCalendrier()
-    if C_Calendar and C_Calendar.OpenCalendar then pcall(C_Calendar.OpenCalendar) end
-end
-local function epoch(t)
-    if type(t) ~= "table" or not t.year then return nil end
-    return time({ year = t.year, month = t.month, day = t.monthDay or t.day, hour = t.hour or 0, min = t.minute or 0 })
-end
-function Jeu.foire()
-    if not (C_Calendar and C_Calendar.GetNumDayEvents and C_Calendar.GetDayEvent and C_Calendar.GetMonthInfo) then return nil end
-    if CalendarFrame and CalendarFrame:IsShown() then return nil end   -- le joueur feuillette : on ne touche à rien
-    local nomF
-    if C_Reputation and C_Reputation.GetFactionDataByID then
-        local ok, f = pcall(C_Reputation.GetFactionDataByID, 909)
-        nomF = ok and f and f.name
-    elseif GetFactionInfoByID then
-        local ok, n = pcall(GetFactionInfoByID, 909)
-        nomF = ok and n
-    end
-    nomF = Jeu.lisible(nomF)
-    if not nomF then return nil end
-    local maintenant, mieux = time(), nil
-    for decalage = 0, 1 do
-        local ok, mois = pcall(C_Calendar.GetMonthInfo, decalage)
-        for jour = 1, ok and mois and mois.numDays or 0 do
-            local okN, n = pcall(C_Calendar.GetNumDayEvents, decalage, jour)
-            for i = 1, okN and n or 0 do
-                local okE, e = pcall(C_Calendar.GetDayEvent, decalage, jour, i)
-                local titre = okE and e and Jeu.lisible(e.title)
-                if titre and titre:find(nomF, 1, true) then
-                    local d, f = epoch(e.startTime), epoch(e.endTime)
-                    if d and f then
-                        if d <= maintenant and maintenant < f then return { ouverte = true, quand = f } end
-                        if d > maintenant and (not mieux or d < mieux) then mieux = d end
-                    end
-                end
-            end
-        end
-    end
-    return mieux and { ouverte = false, quand = mieux } or nil
-end

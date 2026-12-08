@@ -80,7 +80,8 @@ local function rendre(w, exemple)
     w.fondTex:SetAlpha(a)
     w.bordTex:SetAlpha(a)
     w.vide:SetShown(#donnees == 0)
-    local PAD, H, ECART = 10, 20, 12
+    -- Une ligne : 32 de haut, comme les autres blocs.
+    local PAD, PADV, H, ECART = 10, 6, 20, 12
     -- Largeur des noms alignée en colonne.
     local largeurNom = 0
     for i, d in ipairs(donnees) do
@@ -88,7 +89,7 @@ local function rendre(w, exemple)
         f.nom:SetText(d.nom)
         if noms then largeurNom = math.max(largeurNom, math.min(140, f.nom:GetStringWidth() or 0)) end
     end
-    local x, y, largeurMax = PAD, -PAD, 0
+    local x, y, largeurMax = PAD, -PADV, 0
     for i, d in ipairs(donnees) do
         local f = ligne(w, i)
         f.icone:SetTexture(d.icone)
@@ -116,12 +117,19 @@ local function rendre(w, exemple)
         if enLigne then x = x + larg + ECART else y = y - H; largeurMax = math.max(largeurMax, larg) end
     end
     for i = #donnees + 1, #lignes do lignes[i]:Hide() end
+    local l, h
     if #donnees == 0 then
-        w:SetSize(math.max(60, (w.vide:GetStringWidth() or 50) + 2 * PAD), H + 2 * PAD)
+        l, h = math.max(60, (w.vide:GetStringWidth() or 50) + 2 * PAD), H + 2 * PADV
     elseif enLigne then
-        w:SetSize(x - ECART + PAD, H + 2 * PAD)
+        l, h = x - ECART + PAD, H + 2 * PADV
     else
-        w:SetSize(largeurMax + 2 * PAD, -y + PAD)
+        l, h = largeurMax + 2 * PAD, -y + PADV
+    end
+    -- Le vrai widget garde son coin haut gauche quand un nombre s'allonge.
+    if w == widget and ns.Deplacement and ns.Deplacement.redimensionner then
+        ns.Deplacement.redimensionner(w, "monnaies", l, h)
+    else
+        w:SetSize(l, h)
     end
     w:Show()
 end

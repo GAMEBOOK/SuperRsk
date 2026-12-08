@@ -283,18 +283,20 @@ end
 local function rendre(w, exemple)
     local t = ns.Jeu.maintenant()
     local reduit = not exemple and R("agendaReduit") == true
-    local donnees = exemple and Agenda.exemple() or (reduit and {} or Agenda.lignes(t))
+    local toutes = exemple and Agenda.exemple() or Agenda.lignes(t)
+    local donnees = reduit and {} or toutes
     if w == widget then w:SetScale(tonumber(R("agendaTaille")) or 1) end
     local a = tonumber(R("agendaFond")) or 0.92
     w.fondTex:SetAlpha(a)
     w.bordTex:SetAlpha(a)
     local s = exemple and (2 * 86400 + 5 * 3600) or ns.Jeu.secondesResetSemaine()
     w.reset:SetText(s and L["reset dans %s"]:format(Agenda.duree(s)) or "")
-    w.titre:SetText("Agenda" .. (reduit and (" |cff9aa3b2(" .. #Agenda.lignes(t) .. ")|r") or ""))
+    w.titre:SetText("Agenda" .. (reduit and (" |cff9aa3b2(" .. #toutes .. ")|r") or ""))
     w.plus:SetShown(not exemple)
-    -- Largeur : la plus longue ligne, bornée.
+    -- Largeur : la plus longue ligne, bornée. Replié, la même qu'ouvert
+    -- (vu en jeu : le bloc changeait de largeur en se repliant).
     local largeur = (w.titre:GetStringWidth() or 60) + (w.reset:GetStringWidth() or 40) + 40
-    for i, d in ipairs(donnees) do
+    for i, d in ipairs(toutes) do
         local f = ligne(w, i)
         f.texte:SetText(d.texte)
         f.valeur:SetText(d.valeur or "")
@@ -331,7 +333,8 @@ local function rendre(w, exemple)
     for i = #donnees + 1, #w.lignes do w.lignes[i]:Hide(); w.lignes[i].tache = nil end
     w.vide:SetShown(not reduit and #donnees == 0)
     if not reduit and #donnees == 0 then y = y - H_LIGNE end
-    local h = reduit and (ENTETE + PAD) or (-y + PAD - 2)
+    -- Replié : 32 de haut, comme les autres blocs.
+    local h = reduit and 32 or (-y + PAD - 2)
     if w == widget and ns.Deplacement and ns.Deplacement.redimensionner then
         ns.Deplacement.redimensionner(w, "agenda", largeur, h)
     else
@@ -429,6 +432,69 @@ function Agenda.basculer() ns.Reglages.set("agendaActif", R("agendaActif") ~= tr
 ---------------------------------------------------------------------------
 
 local ecoute
+
+---------------------------------------------------------------------------
+-- Partage avec tes autres comptes (voir Core/Agenda.lua) : un message
+-- quand tes recharges changent, un à la connexion. Groupe et guilde.
+---------------------------------------------------------------------------
+
+local function secret(v) return issecretvalue and issecretvalue(v) end
+
+local function jeton()
+    if not BNGetInfo then return "" end
+    local ok, _, tag = pcall(BNGetInfo)
+    if ok and type(tag) == "string" and not secret(tag) then return Agenda.empreinte(tag) end
+    return ""
+end
+
+local function deMoi(j, envoyeur)
+    local mien = jeton()
+    if mien ~= "" and j == mien then return true end
+    return ns.SwapGroupe and ns.SwapGroupe.connu and ns.SwapGroupe.connu(envoyeur) and true or false
+end
+
+local function canaux()
+    local l = {}
+    if IsInRaid and IsInRaid() then l[#l + 1] = "RAID" elseif IsInGroup and IsInGroup() then l[#l + 1] = "PARTY" end
+    if IsInGuild and IsInGuild() then l[#l + 1] = "GUILD" end
+    return l
+end
+
+local function envoyer(msg)
+    if not (C_ChatInfo and C_ChatInfo.SendAddonMessage) then return end
+    for _, c in ipairs(canaux()) do pcall(C_ChatInfo.SendAddonMessage, Agenda.PREFIXE, msg, c) end
+end
+
+-- Envoie ma fiche seulement si elle a changé depuis le dernier envoi
+-- (ou si un de mes persos la demande).
+local dernierEnvoi
+local function partager(force)
+    local ok, p, cle = pcall(Agenda.moi)
+    if not ok or not p then return end
+    local msg = Agenda.coder(cle, p, jeton())
+    local sansMaj = msg:gsub("^(E1;[^;]*;[^;]*;[^;]*;[^;]*;[^;]*;)%d+", "%1")
+    if not force and sansMaj == dernierEnvoi then return end
+    dernierEnvoi = sansMaj
+    envoyer(msg)
+end
+
+local partageDemande = false
+local function partagerBientot(force)
+    if partageDemande then return end
+    partageDemande = true
+    C_Timer.After(5, function() partageDemande = false; partager(force) end)
+end
+
+local function surMessage(prefixe, msg, canal, envoyeur)
+    if prefixe ~= Agenda.PREFIXE or secret(msg) or secret(envoyeur) or type(msg) ~= "string" then return end
+    local j = msg:match("^Q;(.*)$")
+    if j then
+        if deMoi(j, envoyeur) then partagerBientot(true) end
+        return
+    end
+    if Agenda.recevoir(msg, function(jj) return deMoi(jj, envoyeur) end) then Agenda.afficher() end
+end
+
 local demande = false
 local function plusTard()
     if demande then return end
@@ -437,34 +503,34 @@ local function plusTard()
         demande = false
         pcall(Agenda.relever)
         Agenda.afficher()
+        partagerBientot()
     end)
 end
 
-local calendrierDemande = false
-local function lireFoire()
-    if R("agendaFoire") == false then return end
-    local ok, f = pcall(ns.Jeu.foire)
-    Agenda.foire = ok and f or nil
-end
 
 local function surEvenement(_, e, ...)
     if R("agendaActif") ~= true then return end
     local t = ns.Jeu.maintenant()
-    if e == "PLAYER_ENTERING_WORLD" then
+    if e == "CHAT_MSG_ADDON" then
+        surMessage(...)
+        return
+    elseif e == "GROUP_ROSTER_UPDATE" then
+        -- Groupé avec d'autres persos (multibox) : on s'échange les fiches.
+        if not partageDemande and IsInGroup and IsInGroup() then
+            partageDemande = true
+            C_Timer.After(5, function() partageDemande = false; envoyer("Q;" .. jeton()); partager(true) end)
+        end
+        return
+    elseif e == "PLAYER_ENTERING_WORLD" then
+        -- À la connexion : je demande les fiches de mes autres persos.
+        if (...) then C_Timer.After(10, function() envoyer("Q;" .. jeton()); partager(true) end) end
         Agenda.entrer(ns.Jeu.instanceCarte(), t)
         ns.Jeu.demanderVerrous()
-        if not calendrierDemande and R("agendaFoire") ~= false then
-            calendrierDemande = true
-            ns.Jeu.plusTard(8, ns.Jeu.ouvrirCalendrier)
-        end
         plusTard()
     elseif e == "CHAT_MSG_SYSTEM" then
         if ns.Jeu.estMessageReset((...)) then Agenda.reinitialise() end
     elseif e == "UPDATE_INSTANCE_INFO" then
         pcall(Agenda.releverVerrous, t)
-        Agenda.afficher()
-    elseif e == "CALENDAR_UPDATE_EVENT_LIST" then
-        lireFoire()
         Agenda.afficher()
     elseif e == "UPDATE_MOUSEOVER_UNIT" or e == "PLAYER_TARGET_CHANGED" or e == "NAME_PLATE_UNIT_ADDED" or e == "UNIT_HEALTH" then
         local unite = e == "UPDATE_MOUSEOVER_UNIT" and "mouseover" or (e == "PLAYER_TARGET_CHANGED" and "target" or (...))
@@ -506,10 +572,8 @@ function Agenda.appliquer(cle)
     if type(cle) ~= "string" or not cle:match("^agenda") then return end
     if cle == "agendaActif" and R("agendaActif") == true then
         ns.Jeu.demanderVerrous()
-        lireFoire()
         pcall(Agenda.relever)
     end
-    if cle == "agendaFoire" then lireFoire() end
     Agenda.afficher()
 end
 
@@ -521,7 +585,8 @@ function Agenda.creer()
     end
     ecoute = CreateFrame("Frame")
     for _, e in ipairs(Agenda.EVENEMENTS) do ecoute:RegisterEvent(e) end
-    for _, e in ipairs({ "UPDATE_MOUSEOVER_UNIT", "PLAYER_TARGET_CHANGED", "NAME_PLATE_UNIT_ADDED", "UNIT_HEALTH", "SPELL_UPDATE_COOLDOWN" }) do ecoute:RegisterEvent(e) end
+    for _, e in ipairs({ "UPDATE_MOUSEOVER_UNIT", "PLAYER_TARGET_CHANGED", "NAME_PLATE_UNIT_ADDED", "UNIT_HEALTH", "SPELL_UPDATE_COOLDOWN", "CHAT_MSG_ADDON", "GROUP_ROSTER_UPDATE" }) do ecoute:RegisterEvent(e) end
+    if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then pcall(C_ChatInfo.RegisterAddonMessagePrefix, Agenda.PREFIXE) end
     ecoute:SetScript("OnEvent", surEvenement)
     C_Timer.NewTicker(30, tic)
     if R("agendaActif") == true then pcall(Agenda.relever) end

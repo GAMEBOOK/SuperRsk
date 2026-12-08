@@ -1,8 +1,8 @@
 -- Agenda : ce qui revient chaque jour et chaque semaine, d'un coup d'œil.
 -- Hebdos de Forever (Baie-du-Butin JcE, Gadgetzan JcJ), honneur gagné
 -- cette semaine, raids verrouillés, recharges de métier (transmutation,
--- étoffe lunaire...), tes propres tâches, la limite d'instances par heure,
--- la Foire de Sombrelune et les boss du monde vus tomber.
+-- étoffe lunaire...), tes propres tâches, la limite d'instances par heure
+-- et les boss du monde vus tomber.
 -- Chaque perso enregistre son état à sa connexion : le survol du titre
 -- résume tes autres persos. Tout est repéré par ID (quêtes, sorts, objets,
 -- monnaies, PNJ) : rien ne dépend de la langue du client.
@@ -59,7 +59,7 @@ Agenda.BOSS_GARDE = 14 * 86400
 
 Agenda.EVENEMENTS = { "QUEST_TURNED_IN", "QUEST_LOG_UPDATE", "CURRENCY_DISPLAY_UPDATE", "UPDATE_INSTANCE_INFO",
                       "UNIT_SPELLCAST_SUCCEEDED", "BAG_UPDATE_COOLDOWN", "PLAYER_ENTERING_WORLD", "CHAT_MSG_SYSTEM",
-                      "CALENDAR_UPDATE_EVENT_LIST", "PLAYER_LEVEL_UP" }
+                      "PLAYER_LEVEL_UP" }
 
 ---------------------------------------------------------------------------
 -- Temps
@@ -436,7 +436,23 @@ function Agenda.lignes(t, cle, p)
             end
         end
         for _, m in ipairs(Agenda.METIERS) do
-            if p.connus[m.cle] then
+            if moiMeme then
+                -- Tous tes persos : le prochain prêt, la liste au survol.
+                local qui = Agenda.recharges(m.cle, t)
+                if #qui > 0 then
+                    local premier = qui[1]
+                    local detail
+                    if #qui > 1 or not premier.moi then
+                        detail = {}
+                        for _, x in ipairs(qui) do
+                            detail[#detail + 1] = { texte = x.nom, valeur = x.fin > t and Agenda.duree(x.fin - t) or L["prête"], fini = x.fin <= t }
+                        end
+                    end
+                    local valeur = premier.fin > t and Agenda.duree(premier.fin - t) or L["prête"]
+                    if not premier.moi then valeur = premier.nom .. " · " .. valeur end
+                    ajout("metiers", nomMetier(m), valeur, premier.fin > t and "attente" or "pret").detail = detail
+                end
+            elseif p.connus[m.cle] then
                 local fin = p.cds[m.cle] or 0
                 ajout("metiers", nomMetier(m), fin > t and Agenda.duree(fin - t) or L["prête"], fin > t and "attente" or "pret")
             end
@@ -458,14 +474,6 @@ function Agenda.lignes(t, cle, p)
             if c.attente > 0 then valeur, etat = valeur .. "  " .. Agenda.duree(c.attente), "alerte"
             elseif c.heure >= Agenda.LIMITE_HEURE - 1 then etat = "attente" end
             ajout("jeu", L["Instances cette heure"], valeur, etat)
-        end
-    end
-    if R("agendaFoire") ~= false and Agenda.foire then
-        local f = Agenda.foire
-        if f.quand and f.quand > t then
-            ajout("jeu", L["Foire de Sombrelune"],
-                f.ouverte and L["ouverte, %s"]:format(Agenda.duree(f.quand - t)) or L["dans %s"]:format(Agenda.duree(f.quand - t)),
-                f.ouverte and "pret" or "attente")
         end
     end
     if R("agendaBoss") == true then
@@ -513,8 +521,14 @@ function Agenda.resumeAlts(t)
         if cle ~= moi and type(p) == "table" and p.nom then
             local morceaux, pret = {}, false
             for _, m in ipairs(Agenda.METIERS) do
-                if type(p.connus) == "table" and p.connus[m.cle] and (p.cds[m.cle] or 0) <= t then
-                    morceaux[#morceaux + 1] = L["%s prête"]:format(nomMetier(m)); pret = true
+                if type(p.connus) == "table" and p.connus[m.cle] then
+                    local cd = type(p.cds) == "table" and p.cds[m.cle] or 0
+                    if cd <= t then
+                        morceaux[#morceaux + 1] = L["%s prête"]:format(nomMetier(m)); pret = true
+                    else
+                        -- En cours : le temps qui reste (vu en jeu, manquait).
+                        morceaux[#morceaux + 1] = L["%s dans %s"]:format(nomMetier(m), Agenda.duree(cd - t))
+                    end
                 end
             end
             for _, h in ipairs(Agenda.HEBDO) do
@@ -537,6 +551,99 @@ function Agenda.resumeAlts(t)
 end
 
 function Agenda.oublierPerso(cle) Agenda.db().persos[cle] = nil end
+
+-- Une recharge de métier chez tous tes persos qui la connaissent :
+-- { { nom, fin, moi } }, la plus proche d'abord (toi d'abord à égalité).
+function Agenda.recharges(cleMetier, t)
+    local _, moi = Agenda.moi()
+    local l = {}
+    for cle, p in pairs(Agenda.db().persos) do
+        if type(p) == "table" and type(p.connus) == "table" and p.connus[cleMetier] then
+            local fin = type(p.cds) == "table" and tonumber(p.cds[cleMetier]) or 0
+            l[#l + 1] = { nom = p.nom or cle, fin = math.max(fin, 0), moi = cle == moi }
+        end
+    end
+    table.sort(l, function(a, b)
+        local fa, fb = math.max(a.fin, t), math.max(b.fin, t)
+        if fa ~= fb then return fa < fb end
+        if a.moi ~= b.moi then return a.moi end
+        return a.nom < b.nom
+    end)
+    return l
+end
+
+---------------------------------------------------------------------------
+-- Partage entre tes comptes WoW : chaque compte garde ses propres données
+-- et le jeu n'en lit pas d'autres. Tes persos connectés en même temps (même
+-- groupe ou même guilde) s'envoient leurs recharges par message d'addon :
+-- un message quand elles changent, un à la connexion, jamais plus.
+-- Accepté seulement de toi : même compte Battle.net (empreinte du BattleTag,
+-- jamais le BattleTag lui-même) ou un perso de ta liste des Marqueurs.
+---------------------------------------------------------------------------
+
+Agenda.PREFIXE = "SGAgenda"
+
+function Agenda.empreinte(s)
+    if type(s) ~= "string" or s == "" then return "" end
+    local h = 5381
+    for i = 1, #s do h = (h * 33 + s:byte(i)) % 4294967296 end
+    return ("%08x"):format(h)
+end
+
+local function couper(s, sep)
+    local l = {}
+    for x in (s .. sep):gmatch("([^" .. sep .. "]*)" .. sep) do l[#l + 1] = x end
+    return l
+end
+
+-- « E1;jeton;clé;nom;classe;niveau;maj;cle=fin,cle=fin;cle=fin,... » :
+-- recharges connues puis hebdos faites.
+function Agenda.coder(cle, p, jeton)
+    local cds, hebdo = {}, {}
+    for k in pairs(type(p.connus) == "table" and p.connus or {}) do
+        -- À la minute : une recharge relue à la seconde près ne renvoie rien.
+        local fin = tonumber(type(p.cds) == "table" and p.cds[k]) or 0
+        cds[#cds + 1] = k .. "=" .. math.floor((fin + 30) / 60) * 60
+    end
+    for k, fin in pairs(type(p.hebdo) == "table" and p.hebdo or {}) do hebdo[#hebdo + 1] = k .. "=" .. math.floor(tonumber(fin) or 0) end
+    table.sort(cds); table.sort(hebdo)
+    local nom = tostring(p.nom or ""):gsub("[;,=]", "")
+    return table.concat({ "E1", jeton or "", (tostring(cle):gsub(";", "")), nom, tostring(p.classe or ""),
+        tostring(p.niveau or 1), tostring(math.floor(p.maj or 0)), table.concat(cds, ","), table.concat(hebdo, ",") }, ";")
+end
+
+function Agenda.decoder(msg)
+    if type(msg) ~= "string" then return nil end
+    local c = couper(msg, ";")
+    if c[1] ~= "E1" or #c < 9 or c[3] == "" then return nil end
+    local function paires(s)
+        local t = {}
+        for _, x in ipairs(couper(s, ",")) do
+            local k, v = x:match("^([%w_]+)=(%d+)$")
+            if k then t[k] = tonumber(v) end
+        end
+        return t
+    end
+    return { jeton = c[2], cle = c[3], nom = c[4] ~= "" and c[4] or nil, classe = c[5] ~= "" and c[5] or nil,
+             niveau = tonumber(c[6]) or 1, maj = tonumber(c[7]) or 0, cds = paires(c[8]), hebdo = paires(c[9]) }
+end
+
+-- Message d'un de tes persos : sa fiche mise à jour (plus récente seulement).
+-- deMoi(jeton) dit si le message vient de toi. Rend true si quelque chose a changé.
+function Agenda.recevoir(msg, deMoi)
+    local e = Agenda.decoder(msg)
+    if not e or not deMoi(e.jeton) then return false end
+    local _, moi = Agenda.moi()
+    if e.cle == moi then return false end
+    local d = Agenda.db()
+    local p = type(d.persos[e.cle]) == "table" and d.persos[e.cle] or {}
+    if (tonumber(p.maj) or 0) > e.maj then return false end
+    d.persos[e.cle] = p
+    p.nom, p.classe, p.niveau, p.maj = e.nom or p.nom, e.classe or p.classe, e.niveau, e.maj
+    p.connus, p.cds, p.hebdo = {}, {}, e.hebdo
+    for k, fin in pairs(e.cds) do p.connus[k] = true; p.cds[k] = fin end
+    return true
+end
 
 ---------------------------------------------------------------------------
 -- Rappel avant le reset de la semaine : une fois par semaine et par perso,

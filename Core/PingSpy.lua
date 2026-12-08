@@ -559,22 +559,23 @@ local copieVH
 local function construireVH(nom)
     local T = ns.Theme
     local w = CreateFrame("Button", nom, UIParent)
-    w:SetSize(110, 28)
+    w:SetSize(110, 32)
     w:SetFrameStrata("MEDIUM")
     w:SetClampedToScreen(true)
     T.fond(w, "panneau", 0.92, "bordFort")
+    -- Même allure que les Monnaies : icône 16, marge 10, police 14.
     local ic = w:CreateTexture(nil, "ARTWORK")
-    ic:SetSize(26, 26)
-    ic:SetPoint("LEFT", 5, -1)
+    ic:SetSize(16, 16)
+    ic:SetPoint("LEFT", 10, 0)
     local tex, badge = icone()
     ic:SetTexture(tex)
     if badge then ic:SetTexCoord(0, 0.625, 0, 0.625) else ic:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
     w.texte = w:CreateFontString(nil, "OVERLAY")
-    w.texte:SetFont(T.MEDIA .. "Polices\\Archivo-BoldCondensed.ttf", 15, "")
+    w.texte:SetFont(T.MEDIA .. "Polices\\Archivo-BoldCondensed.ttf", 14, "")
     w.texte:SetTextColor(T.rgb("texte"))
-    w.texte:SetPoint("LEFT", ic, "RIGHT", 5, 1)
+    w.texte:SetPoint("LEFT", ic, "RIGHT", 4, 0)
     w.jour = w:CreateFontString(nil, "OVERLAY")
-    w.jour:SetFont(T.MEDIA .. "Polices\\Archivo-BoldCondensed.ttf", 11, "")
+    w.jour:SetFont(T.MEDIA .. "Polices\\Archivo-BoldCondensed.ttf", 14, "")
     w.jour:SetPoint("LEFT", w.texte, "RIGHT", 6, 0)
     return w
 end
@@ -584,7 +585,13 @@ local function rendreVH(w, m)
     w.texte:SetText(VH.nombre(m.total))
     local suffixe = m.jour > 0 and ("|cff6fdc6f+" .. VH.nombre(m.jour) .. "|r") or ""
     w.jour:SetText(suffixe)
-    w:SetWidth(36 + math.max(w.texte:GetStringWidth() or 30, 20) + (m.jour > 0 and ((w.jour:GetStringWidth() or 0) + 6) or 0) + 10)
+    local l = 10 + 16 + 4 + math.max(w.texte:GetStringWidth() or 30, 20) + (m.jour > 0 and ((w.jour:GetStringWidth() or 0) + 6) or 0) + 10
+    -- Le vrai widget garde son bord gauche quand le nombre s'allonge.
+    if w ~= copieVH and ns.Deplacement and ns.Deplacement.redimensionner then
+        ns.Deplacement.redimensionner(w, "vh", l, 32)
+    else
+        w:SetWidth(l)
+    end
     w:Show()
 end
 

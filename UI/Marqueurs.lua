@@ -131,6 +131,9 @@ local function majCompteur(w, c)
     local t = w.compteur
     if not t then return end
     if R("swapCompteur") == false or not c then t:Hide(); return end
+    -- Seulement quand il compte : près de la limite ou en attente (le
+    -- détail reste dans l'infobulle). « 0/10 » en permanence encombrait.
+    if c.attente <= 0 and c.utilises < c.max - 3 then t:Hide(); return end
     local texte = c.utilises .. "/" .. c.max
     local couleur = "texteDoux"
     if c.attente > 0 then
@@ -248,7 +251,7 @@ end
 -- Bouton à liseré comme Controles.bouton, mais sécurisé (macro possible).
 local function boutonSecurise(parent, nom, couleur, largeur)
     local b = CreateFrame("Button", nom, parent, "SecureActionButtonTemplate")
-    b:SetSize(largeur, 24)
+    b:SetSize(largeur, 32)
     local _, bord = ns.Theme.fond(b, "flot", 1, "bordFort")
     b.texte = ns.Controles.texte(b, "petit", couleur)
     b.texte:SetPoint("CENTER")
@@ -293,7 +296,7 @@ end
 construireBarre = function(nom, reelle)
     local C = ns.Controles
     local w = CreateFrame("Frame", nom, UIParent)
-    w:SetSize(296, 24)
+    w:SetSize(296, 32)
     w:SetClampedToScreen(true)
     w:SetFrameStrata("HIGH")
     w.b1 = C.bouton(w, TEXTES.demander, "accent", reelle and function() Swap.cliquer() end or nil, 128)
@@ -305,6 +308,11 @@ construireBarre = function(nom, reelle)
         w.b2 = C.bouton(w, "", "vert", nil, 160)
         w.b1:EnableMouse(false)
         w.b2:EnableMouse(false)
+    end
+    -- Même hauteur et même police que les autres blocs (Monnaies, VH).
+    for _, b in ipairs({ w.b1, w.b2 }) do
+        b:SetHeight(32)
+        b.texte:SetFont(ns.Theme.MEDIA .. "Polices\\Archivo-BoldCondensed.ttf", 14, "")
     end
     w.b2:SetPoint("LEFT", w.b1, "RIGHT", 8, 0)
     w.compteur = C.texte(w, "petit", "texteDoux")
