@@ -1706,11 +1706,18 @@ function Jeu.sortConnu(id)
 end
 
 -- Secondes de recharge restantes (0 = prêt ; la recharge globale ne compte pas).
-local function reste(debut, duree)
+-- Temps restant d'une recharge. Une recharge lancée avant le démarrage du
+-- PC a un début « dans le futur », décalé de 2^32 ms (49,7 jours) : vu en
+-- jeu, étoffe lunaire « 51 j ». On le recale, et le reste ne dépasse
+-- jamais la durée.
+local BOUCLE = 4294967.296
+function Jeu.resteRecharge(debut, duree, maintenant)
     debut, duree = tonumber(debut), tonumber(duree)
     if not debut or not duree or debut <= 0 or duree <= 2 then return 0 end
-    return math.max(0, debut + duree - GetTime())
+    if debut > maintenant then debut = debut - BOUCLE end
+    return math.max(0, math.min(duree, debut + duree - maintenant))
 end
+local function reste(debut, duree) return Jeu.resteRecharge(debut, duree, GetTime()) end
 function Jeu.rechargeSort(id)
     local ok, r = pcall(function()
         if C_Spell and C_Spell.GetSpellCooldown then
