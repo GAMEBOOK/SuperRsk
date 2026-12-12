@@ -47,6 +47,7 @@ Reglages.DEFAUTS = {
     softInteract = true,
     pecheActif = true, pecheTouche = "SPACE", pecheTenueTouche = "", pecheSortir = true, pecheAppat = true, pecheWidget = true,
     menageActif = true, menageBoutonSacs = true,
+    achatActif = true,
     farmActif = false, farmVue = "moi", farmLargeur = 280, farmLignes = 8,
     marchandActif = true, marchandVendre = true, marchandReparer = true, marchandGuilde = false, marchandMessage = true,
     usureActif = true, usureSeuil = 20, usureStyle = "icone", usureTaille = 1, usureSon = true, usureMessage = true,
@@ -233,6 +234,12 @@ Reglages.MODULES = {
           info = L["Si ta guilde te le permet ; sinon c'est ton or."] },
         { cle = "marchandMessage", type = "case", libelle = L["Résumé dans la discussion"],
           info = L["Combien de gris vendus, pour combien, et le prix de la réparation."] },
+    } },
+    { nom = "achat", titre = L["Achat en quantité"], interrupteur = "achatActif",
+      desc = L["Chez un marchand, Maj + clic sur un objet : tape le nombre voulu (200 par exemple), il est acheté pile par pile. Jamais plus que ton or, la place dans tes sacs et le stock du marchand."],
+      options = {
+        { cle = "achatActif", type = "case", libelle = L["Activer"],
+          info = L["Maj + clic ouvre la case « Combien ? » à la place de la fenêtre du jeu, limitée à une pile. Entrée achète, Échap annule."] },
     } },
     { nom = "usure", titre = L["Usure de l'équipement"], interrupteur = "usureActif", deplacer = true,
       apercu = function(oui) if ns.Usure and ns.Usure.apercu then ns.Usure.apercu(oui) end end,
@@ -565,7 +572,7 @@ Reglages.MODULES = {
 -- dans cet ordre (les « Auto » ensemble, puis sacs, affichage, jeu, image).
 Reglages.FAMILLES = {
     { cle = "auto", titre = L["Automatique"],
-      modules = { "peche", "autoEquip", "tenues", "autoLoot", "marchand", "autoRangs", "autoTir" } },
+      modules = { "peche", "autoEquip", "tenues", "autoLoot", "marchand", "achat", "autoRangs", "autoTir" } },
     { cle = "sacs", titre = L["Sacs et équipement"], modules = { "poubelle", "menage", "usure" } },
     { cle = "affichage", titre = L["Affichage"], modules = { "barreXP", "barreRep", "barreHonneur", "vols", "vh", "monnaies", "fabrication", "agenda" } },
     { cle = "jeu", titre = L["Jeu et groupe"], modules = { "farm", "softInteract", "marqueurs", "swapGroupe", "spyPing" } },

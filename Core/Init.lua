@@ -212,6 +212,7 @@ local function demarrer()
     ns.Reglages.ecouter(ns.Fabrication.appliquer)
     lancer(ns.Agenda.creer)
     lancer(ns.Farm.creer)
+    lancer(ns.Achat.creer)
     ns.Reglages.ecouter(ns.Agenda.appliquer)
 
     ns.Reglages.ecouter(ns.rappelerDependance)

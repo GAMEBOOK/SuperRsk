@@ -24,6 +24,9 @@ end
 
 -- { version, nom, texte, cle (réglage à cocher, facultatif), voir (facultatif) }
 Nouveautes.LISTE = {
+    { version = "1.0.39", nom = L["Achat en quantité"], cle = "achatActif",
+      texte = L["Chez un marchand, Maj + clic sur un objet et tape 200 : il est acheté pile par pile, sans dépasser ton or ni la place dans tes sacs."],
+      voir = ouvrirMenu("module:achat") },
     { version = "1.0.30", nom = L["Session de farm"], cle = "farmActif",
       texte = L["Démarre une session et farme : tout ce que tu ramasses (ou ton groupe), l'or, la valeur au marchand et à l'hôtel des ventes, et ton gain à l'heure. /sg farm."],
       voir = ouvrirMenu("module:farm") },

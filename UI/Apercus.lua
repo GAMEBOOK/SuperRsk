@@ -322,6 +322,24 @@ end, function(f, t)
     f.valeur:SetText(ns.Farm and ns.Farm.texteOr and ns.Farm.texteOr(c) or tostring(c))
 end)
 
+-- Achat en quantité : on tape 200, les piles arrivent dans le sac.
+Apercus.definir("achat", 4, function(f)
+    f.objet = icone(f, ICONES .. "INV_Misc_Food_Wheat_01", 30)
+    f.objet:SetPoint("LEFT", 24, 6)
+    f.saisie = texte(f, "titre", "texte", "")
+    f.saisie:SetPoint("LEFT", f.objet, "RIGHT", 14, 0)
+    f.titre = texte(f, "libelle", "textePale", L["DANS TES SACS"])
+    f.titre:SetPoint("TOPRIGHT", -24, -18)
+    f.valeur = texte(f, "titre", "vert", "")
+    f.valeur:SetPoint("TOPRIGHT", f.titre, "BOTTOMRIGHT", 0, -6)
+    f.mot = texte(f, "petit", "texteDoux", L["Maj + clic chez le marchand"])
+    f.mot:SetPoint("BOTTOMLEFT", 24, 16)
+end, function(f, t)
+    local tape = ({ "", "2", "20", "200" })[math.min(4, 1 + math.floor(entre(t, 0.2, 1.1) * 3))]
+    f.saisie:SetText(tape)
+    f.valeur:SetText(tostring(math.floor(entre(t, 1.4, 3.2) * 10) * 20))
+end)
+
 ---------------------------------------------------------------------------
 -- Branchement : chaque module qui a une scène et pas encore d'aperçu.
 ---------------------------------------------------------------------------
