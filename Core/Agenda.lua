@@ -59,7 +59,7 @@ Agenda.BOSS_GARDE = 14 * 86400
 
 Agenda.EVENEMENTS = { "QUEST_TURNED_IN", "QUEST_LOG_UPDATE", "CURRENCY_DISPLAY_UPDATE", "UPDATE_INSTANCE_INFO",
                       "UNIT_SPELLCAST_SUCCEEDED", "BAG_UPDATE_COOLDOWN", "PLAYER_ENTERING_WORLD", "CHAT_MSG_SYSTEM",
-                      "PLAYER_LEVEL_UP" }
+                      "PLAYER_LEVEL_UP", "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE" }
 
 ---------------------------------------------------------------------------
 -- Temps
@@ -160,7 +160,7 @@ function Agenda.relever(t)
         local reste, connu = 0, false
         for _, s in ipairs(m.sorts or {}) do
             if J().sortConnu(s) then connu = true end
-            reste = math.max(reste, J().rechargeSort(s))
+            reste = math.max(reste, J().rechargeSort(s), J().rechargeRecette and J().rechargeRecette(s) or 0)
         end
         if m.objet then
             if J().compteObjet(m.objet) > 0 then connu = true; reste = math.max(reste, J().rechargeObjet(m.objet))
@@ -169,7 +169,13 @@ function Agenda.relever(t)
         elseif connu or reste > 0 then
             p.connus[m.cle] = true
         end
-        if p.connus[m.cle] then p.cds[m.cle] = t + reste end
+        if p.connus[m.cle] then
+            -- Une recharge ne finit jamais plus tôt que prévu : si le jeu ne la
+            -- donne plus (fenêtre de métier fermée), on garde la fin connue.
+            local fin, avant = t + reste, p.cds[m.cle]
+            if avant and avant > fin and avant - t <= 7 * 86400 then fin = avant end
+            p.cds[m.cle] = fin
+        end
     end
     for _, q in ipairs(Agenda.QUOTIDIEN) do
         local reste = J().rechargeSort(q.sort)

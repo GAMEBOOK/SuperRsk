@@ -1728,6 +1728,18 @@ function Jeu.rechargeSort(id)
     end)
     return ok and r or 0
 end
+-- Recharge d'une recette de métier : sur Forever, les recettes ne sont pas
+-- dans le grimoire et seule la fenêtre de métier connaît leur recharge.
+-- Lisible quand cette fenêtre a chargé le métier, 0 sinon.
+function Jeu.rechargeRecette(id)
+    local ok, r = pcall(function()
+        if not (C_TradeSkillUI and C_TradeSkillUI.GetRecipeCooldown) then return 0 end
+        local c = tonumber((C_TradeSkillUI.GetRecipeCooldown(id)))
+        if c and c > 0 then return math.min(c, 7 * 86400) end
+        return 0
+    end)
+    return ok and r or 0
+end
 function Jeu.rechargeObjet(id)
     local ok, r = pcall(function()
         local f = (C_Container and C_Container.GetItemCooldown) or GetItemCooldown
