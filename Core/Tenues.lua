@@ -520,8 +520,18 @@ end
 
 -- Première tenue active (dans l'ordre de la liste) dont la condition tient.
 function Tenues.voulue(ctx)
+    -- En selle, une tenue mise à la main s'efface devant ta tenue de monture.
+    local selle
+    if ctx and ctx.selle == true then
+        for _, t in ipairs(Tenues.liste()) do
+            if t.quand == "monture" and t.actif and Tenues.nbPieces(t) > 0 then selle = t; break end
+        end
+    end
     for _, t in ipairs(Tenues.liste()) do
-        if t.force and Tenues.nbPieces(t) > 0 then return t end
+        if t.force and Tenues.nbPieces(t) > 0 then
+            if not selle or t == selle then return t end
+            t.force = nil
+        end
     end
     for _, t in ipairs(Tenues.liste()) do
         if t.actif and Tenues.nbPieces(t) > 0 and Tenues.condition(t, ctx) then return t end
