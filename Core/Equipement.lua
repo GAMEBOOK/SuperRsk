@@ -335,7 +335,7 @@ function Equipement.arbreRetenu(classe, arbre, source, niveau)
     return Equipement.ARBRE_DEFAUT[classe], "defaut"
 end
 
--- /sg spe : classe, arbre retenu, d'où il vient, poids principaux, relevé brut.
+-- /rsk spe : classe, arbre retenu, d'où il vient, poids principaux, relevé brut.
 function Equipement.diagnostic()
     local jeu = ns.Jeu
     local classe, niveau = jeu.joueur().classe, jeu.niveau()

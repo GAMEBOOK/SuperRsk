@@ -413,6 +413,7 @@ end
 -- Sans souris (la copie) : aucune ligne ne capte les clics ni le survol.
 local function construire(nom, hauteur, n, souris)
     local ancre = CreateFrame("Frame", nom, UIParent)
+    ancre:SetFrameStrata("LOW")   -- sous les fenêtres du jeu (marchand, carte...)
     ancre:SetSize(LARGEUR, hauteur)
     ancre:SetClampedToScreen(true)
     -- Seules les poignées du mode Déplacement bougent la liste : pas de zone

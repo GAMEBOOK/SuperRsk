@@ -145,7 +145,7 @@ end
 
 function Menage.liste() return Menage.analyser(ns.Jeu.objetsQuete(), Menage.infosJeu()) end
 
--- /sg menage ? : chaque objet de quête des sacs et pourquoi il est gardé
+-- /rsk menage ? : chaque objet de quête des sacs et pourquoi il est gardé
 -- ou proposé (diagnostic).
 function Menage.expliquer()
     local infos, lignes = Menage.infosJeu(), {}
@@ -190,7 +190,7 @@ function Menage.verifier()
         end
     end
     if #nouveaux > 0 then
-        ns.Jeu.message(L["Ne sert plus (quête terminée) : %s. /sg menage pour faire le ménage."]:format(table.concat(nouveaux, ", ")))
+        ns.Jeu.message(L["Ne sert plus (quête terminée) : %s. /rsk menage pour faire le ménage."]:format(table.concat(nouveaux, ", ")))
     end
     return nouveaux
 end

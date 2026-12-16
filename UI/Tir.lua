@@ -584,7 +584,7 @@ function Tir.creerMacro()
     ns.Jeu.message(L["Macro « SG Tir » prête : elle est sur ton curseur, pose-la sur ta barre et appuie dessus à chaque arrêt."])
 end
 
--- /sg tir : la mesure en cours, pour voir quand Blizzard corrige l'armement.
+-- /rsk tir : la mesure en cours, pour voir quand Blizzard corrige l'armement.
 function Tir.rapport()
     if not sort then
         ns.Jeu.message(L["Auto Shot / Wand : réservé aux chasseurs, mages, prêtres et démonistes."])

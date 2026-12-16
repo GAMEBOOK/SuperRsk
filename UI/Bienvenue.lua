@@ -4,7 +4,7 @@
 --   2. la touche de pêche (le seul vrai réglage à faire) ;
 --   3. les modules phares, à cocher (tout est déjà réglé pour toi) ;
 --   4. c'est prêt : où retrouver le menu.
--- Une seule fois par compte (SuperGuideDB.bienvenueVue) ; /sg bienvenue la
+-- Une seule fois par compte (SuperGuideDB.bienvenueVue) ; /rsk bienvenue la
 -- rouvre. Jamais en combat : elle se ferme et revient après.
 -- Méthode de travail : un nouveau module phare a sa ligne dans PHARES.
 
@@ -31,6 +31,30 @@ local PHARES = {
     { "barreXP", L["Barre d'XP"], L["Ton XP avec celle de tes quêtes finies et en cours."] },
 }
 
+-- Les extras : une ligne chacun, on coche ce qui plaît.
+local EXTRAS = {
+    { "agendaActif", "Agenda", L["Hebdos, raids et recharges de métier de tous tes persos, d'un coup d'œil."] },
+    { "farmActif", L["Session de farm"], L["Ton butin, ton or et ton gain à l'heure pendant que tu farmes."] },
+    { "achatActif", L["Achat en quantité"], L["Chez un marchand, achète 1000 flèches d'un coup au lieu d'une pile."] },
+    { "barresSpeActif", L["Copie des barres"], L["Double spé : recopie tes barres d'action d'une page à l'autre."] },
+    { "monnaiesActif", L["Monnaies"], L["Ton or et tes monnaies dans un petit bloc à l'écran."] },
+    { "usureActif", L["Usure de l'équipement"], L["Prévient avant que ton équipement ne casse."] },
+}
+
+-- Édition de la bienvenue : quand elle change beaucoup, chacun la revoit
+-- une fois (SuperGuideDB.bienvenueVue garde la dernière édition vue).
+Bienvenue.EDITION = 2
+
+function Bienvenue.aVoir()
+    local v = type(SuperGuideDB) == "table" and SuperGuideDB.bienvenueVue
+    return not (type(v) == "number" and v >= Bienvenue.EDITION)
+end
+
+local function marquerVue()
+    SuperGuideDB = SuperGuideDB or {}
+    SuperGuideDB.bienvenueVue = Bienvenue.EDITION
+end
+
 local function T() return ns.Theme end
 local function C() return ns.Controles end
 
@@ -53,8 +77,7 @@ local function montrerEtape(n)
 end
 
 local function terminer()
-    SuperGuideDB = SuperGuideDB or {}
-    SuperGuideDB.bienvenueVue = true
+    marquerVue()
     enAttente = false
     if cadre then cadre:Hide() end
 end
@@ -100,10 +123,7 @@ local function creer()
     if UISpecialFrames then table.insert(UISpecialFrames, "SuperGuideBienvenue") end
     -- Fermée par Échap ou la croix : vue quand même (on ne harcèle pas).
     cadre:SetScript("OnHide", function()
-        if not enAttente then
-            SuperGuideDB = SuperGuideDB or {}
-            SuperGuideDB.bienvenueVue = true
-        end
+        if not enAttente then marquerVue() end
     end)
     pages, points = {}, {}
 
@@ -130,7 +150,7 @@ local function creer()
     merci:SetWidth(LARGEUR - 80)
     merci:SetJustifyH("CENTER")
     merci:SetSpacing(4)
-    merci:SetText("|cff9aa3b2" .. L["Deux réglages rapides et tu es prêt (30 secondes) :"] .. "|r")
+    merci:SetText("|cff9aa3b2" .. L["Trois petites étapes et tu es prêt (une minute) :"] .. "|r")
     -- Ce qu'il reste à faire, visible d'un coup d'œil.
     local afaire = C().texte(p1, "texte", "texte")
     afaire:SetPoint("TOP", merci, "BOTTOM", 0, -14)
@@ -138,7 +158,8 @@ local function creer()
     afaire:SetSpacing(6)
     local ac = "|cff" .. Th.hex.accent
     afaire:SetText(ac .. "1|r  " .. L["Choisis ta touche de pêche"] .. "\n"
-        .. ac .. "2|r  " .. L["Garde ou coupe tes modules"])
+        .. ac .. "2|r  " .. L["Garde ou coupe tes modules"] .. "\n"
+        .. ac .. "3|r  " .. L["Choisis tes extras"])
 
     -- Intro : la boussole arrive en quatre morceaux qui se remboîtent d'un
     -- coup sec, la boussole fait son tour avec un éclat de lumière, puis
@@ -211,7 +232,7 @@ local function creer()
 
     -- 2. Les modules phares.
     local p2, y = nouvellePage(L["2. Tes modules"],
-        L["Les plus utiles sont déjà allumés. Décoche ce que tu ne veux pas : tout se change ensuite dans /sg."])
+        L["Les plus utiles sont déjà allumés. Décoche ce que tu ne veux pas : tout se change ensuite dans /rsk."])
     local cases = {}
     for _, ph in ipairs(PHARES) do
         local o = ns.Reglages.option(ph[1]) or { cle = ph[1], type = "case" }
@@ -230,6 +251,26 @@ local function creer()
     end
     p2.maj = function() for _, c in ipairs(cases) do c.maj() end end
     pages[3] = p2
+
+    -- 3. Les extras : on coche ce qui plaît, on décoche le reste.
+    local pX, yX = nouvellePage(L["3. Les extras"],
+        L["Les autres outils de SuperRsk. Coche ce qui te plaît, décoche ce qui ne te sert pas : tout se change ensuite dans /rsk."])
+    local casesX = {}
+    for _, ph in ipairs(EXTRAS) do
+        local o = ns.Reglages.option(ph[1]) or { cle = ph[1], type = "case" }
+        local c = C().case(pX, { cle = o.cle, type = "case", inverse = o.inverse, libelle = ph[2], info = ph[3] }, 176)
+        c:SetPoint("TOPLEFT", 0, yX)
+        local d = C().texte(pX, "petit", "texteDoux")
+        d:SetPoint("LEFT", c, "LEFT", 184, 0)
+        d:SetPoint("RIGHT", pX, "RIGHT")
+        d:SetWordWrap(true)
+        d:SetSpacing(2)
+        d:SetText(ph[3])
+        casesX[#casesX + 1] = c
+        yX = yX - 33
+    end
+    pX.maj = function() for _, c in ipairs(casesX) do c.maj() end end
+    pages[4] = pX
 
     -- 3. La touche de pêche.
     local p3, y3 = nouvellePage(L["1. Ta touche de pêche"],
@@ -270,17 +311,17 @@ local function creer()
     lignes:SetWidth(LARGEUR - 56)
     lignes:SetSpacing(8)
     lignes:SetText(table.concat({
-        a .. "/sg|r   " .. L["le menu : chaque module, allumé ou coupé, et ses réglages"],
+        a .. "/rsk|r   " .. L["le menu : chaque module, allumé ou coupé, et ses réglages"],
         a .. L["Boussole"] .. "|r   " .. L["le bouton de la minicarte ouvre le même menu"],
         a .. L["Déplacer"] .. "|r   " .. L["place barres et fenêtres où tu veux (en haut du menu)"],
         a .. L["Cadenas"] .. "|r   " .. L["verrouille tout, Maj enfoncée pour bouger quand même"],
-        a .. "/sg sets|r   " .. L["tes tenues Auto Sets"],
-        a .. "/sg bienvenue|r   " .. L["revoir cette fenêtre"],
+        a .. "/rsk sets|r   " .. L["tes tenues Auto Sets"],
+        a .. "/rsk bienvenue|r   " .. L["revoir cette fenêtre"],
     }, "\n"))
     local fin = C().texte(p4, "texte", "accent")
     fin:SetPoint("TOPLEFT", lignes, "BOTTOMLEFT", 0, -24)
     fin:SetText(L["Merci encore, et bon jeu !"])
-    pages[4] = p4
+    pages[5] = p4
 
     -- Bas : points d'étape, Passer, Retour, Suivant.
     for i = 1, #pages do
@@ -356,7 +397,7 @@ end
 
 -- Premier lancement : quelques secondes après l'arrivée en jeu.
 function Bienvenue.demarrer()
-    if type(SuperGuideDB) == "table" and SuperGuideDB.bienvenueVue then return end
+    if not Bienvenue.aVoir() then return end
     ns.Jeu.plusTard(4, Bienvenue.ouvrir)
 end
 

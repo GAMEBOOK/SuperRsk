@@ -213,6 +213,7 @@ local function demarrer()
     lancer(ns.Agenda.creer)
     lancer(ns.Farm.creer)
     lancer(ns.Achat.creer)
+    lancer(ns.Barres.creer)
     ns.Reglages.ecouter(ns.Agenda.appliquer)
 
     ns.Reglages.ecouter(ns.rappelerDependance)
@@ -316,19 +317,21 @@ end)
 evenements:RegisterEvent("PLAYER_LOGIN")
 
 ---------------------------------------------------------------------------
--- /sg (ou /sg menu) : le menu · /sg move : mode Déplacement
--- /sg tir : armement mesuré du tir auto / de la baguette
--- /sg spe : arbre retenu par Auto Equip et d'où il vient (diagnostic)
--- /sg sacs : objets des sacs qu'Auto Equip marque d'une flèche
--- /sg dr : effets néfastes de la cible lus par un addon (test d'un suivi des DR)
+-- /rsk (ou /rsk menu) : le menu · /rsk move : mode Déplacement
+-- /rsk tir : armement mesuré du tir auto / de la baguette
+-- /rsk spe : arbre retenu par Auto Equip et d'où il vient (diagnostic)
+-- /rsk sacs : objets des sacs qu'Auto Equip marque d'une flèche
+-- /rsk dr : effets néfastes de la cible lus par un addon (test d'un suivi des DR)
 ---------------------------------------------------------------------------
 
 -- Touche d'une tenue Auto Sets (Bindings.xml).
 function SuperRsk_Tenue(i) if ns.TenuesUI then ns.TenuesUI.touche(i) end end
 
-SLASH_SUPERGUIDE1 = "/sg"
-SLASH_SUPERGUIDE2 = "/srsk"
-SlashCmdList.SUPERGUIDE = function(arg)
+-- /rsk (nom propre à SuperRsk : ne se mélange pas avec la commande d'un
+-- autre add-on).
+SLASH_SUPERRSK1 = "/rsk"
+SLASH_SUPERRSK2 = "/srsk"
+SlashCmdList.SUPERRSK = function(arg)
     arg = (arg or ""):lower():match("^%s*(.-)%s*$")
     if arg == "" or arg == "menu" or arg == "options" or arg == "config" then
         ns.Menu.basculer()
@@ -373,7 +376,7 @@ SlashCmdList.SUPERGUIDE = function(arg)
     elseif arg == "tir" then
         if ns.Tir and ns.Tir.rapport then ns.Tir.rapport() end
     else
-        ns.Jeu.message(L["Commande inconnue : %s (/sg, /sg move, agenda, farm, tir, spe, sacs, peche, menage, dr)."]:format(arg))
+        ns.Jeu.message(L["Commande inconnue : %s (/rsk, /rsk move, agenda, farm, tir, spe, sacs, peche, menage, dr)."]:format(arg))
         ns.Menu.basculer()
     end
 end

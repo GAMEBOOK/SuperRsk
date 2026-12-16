@@ -340,6 +340,26 @@ end, function(f, t)
     f.valeur:SetText(tostring(math.floor(entre(t, 1.4, 3.2) * 10) * 20))
 end)
 
+-- Copie des barres : les sorts de la première page arrivent sur la seconde.
+Apercus.definir("barresSpe", 4, function(f)
+    local sorts = { "Spell_Fire_Fireball02", "Spell_Frost_FrostBolt02", "Spell_Nature_Polymorph", "Spell_Frost_FrostNova", "Spell_Holy_MagicalSentry" }
+    f.haut, f.bas = {}, {}
+    for i, s in ipairs(sorts) do
+        local a = icone(f, ICONES .. s, 22)
+        a:SetPoint("TOPLEFT", 24 + (i - 1) * 26, -22)
+        f.haut[i] = a
+        local b = icone(f, ICONES .. s, 22)
+        b:SetPoint("TOPLEFT", 24 + (i - 1) * 26, -58)
+        f.bas[i] = b
+    end
+    f.p1 = texte(f, "petit", "texteDoux", L["Page principale"])
+    f.p1:SetPoint("LEFT", f.haut[#sorts], "RIGHT", 12, 0)
+    f.p2 = texte(f, "petit", "texteDoux", L["Page secondaire"])
+    f.p2:SetPoint("LEFT", f.bas[#sorts], "RIGHT", 12, 0)
+end, function(f, t)
+    for i, b in ipairs(f.bas) do b:SetAlpha(entre(t, 0.6 + (i - 1) * 0.35, 0.9 + (i - 1) * 0.35)) end
+end)
+
 ---------------------------------------------------------------------------
 -- Branchement : chaque module qui a une scène et pas encore d'aperçu.
 ---------------------------------------------------------------------------

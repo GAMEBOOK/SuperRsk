@@ -41,7 +41,7 @@ local function construire(nom)
     -- Temps, barre et icône tiennent dans le cadre (bannière d'aperçu,
     -- poignée du mode Déplacer).
     w:SetSize(L_TEMPS + ECART + LARGEUR + ECART + ICONE, H_BARRE + 2 * 24)
-    w:SetFrameStrata("MEDIUM")
+    w:SetFrameStrata("LOW")
     w:SetClampedToScreen(true)
     local piste = CreateFrame("StatusBar", nil, w)
     piste:SetPoint("LEFT", L_TEMPS + ECART, 0)

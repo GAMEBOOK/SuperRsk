@@ -225,7 +225,7 @@ function Graphismes.appliquer(cle)
 end
 
 ---------------------------------------------------------------------------
--- Anti-brume (/sg fog, macro) : le jeu dessine le brouillard volumétrique
+-- Anti-brume (/rsk fog, macro) : le jeu dessine le brouillard volumétrique
 -- même réglé à 0, mais repart de zéro à chaque changement de
 -- volumeFogLevel. Changé à chaque image, il n'a pas le temps d'apparaître.
 -- Très gourmand (environ la moitié des FPS) : jamais allumé tout seul,
@@ -264,7 +264,7 @@ function Graphismes.basculerBrume()
             eteindre(L["Anti-brume : le jeu a refusé, il est éteint."])
         end
     end)
-    ns.Jeu.message(L["Anti-brume allumé : tes FPS baissent beaucoup. Même macro (ou /sg fog) pour l'éteindre."])
+    ns.Jeu.message(L["Anti-brume allumé : tes FPS baissent beaucoup. Même macro (ou /rsk fog) pour l'éteindre."])
 end
 
 function Graphismes.creerMacroBrouillard()
@@ -275,7 +275,7 @@ function Graphismes.creerMacroBrouillard()
         if ns.Jeu.enCombat() then return end
         local i = GetMacroIndexByName(NOM_MACRO)
         if not i or i == 0 then
-            local ok, n = pcall(CreateMacro, NOM_MACRO, "Spell_Holy_SearingLight", "/sg fog", true)
+            local ok, n = pcall(CreateMacro, NOM_MACRO, "Spell_Holy_SearingLight", "/rsk fog", true)
             if not ok or not n then
                 return ns.Jeu.message(L["Plus de place pour une macro de personnage : libères-en une et réessaie."])
             end

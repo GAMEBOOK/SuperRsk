@@ -1,4 +1,4 @@
--- Mode photo (/sg photo) : chaque module en grand au centre de l'écran,
+-- Mode photo (/rsk photo) : chaque module en grand au centre de l'écran,
 -- rempli de données d'exemple, avec son titre et une phrase d'accroche en
 -- anglais, pour les captures de la page CurseForge.
 --   flèches gauche / droite : module précédent / suivant      B  fond (jeu, sombre, noir)
@@ -120,7 +120,7 @@ local function creerPresentation()
     plus:SetFont(Th.MEDIA .. "Polices\\Archivo-Regular.ttf", 16, "")
     plus:SetTextColor(Th.rgb("textePale"))
     plus:SetPoint("TOP", phrase, "BOTTOM", 0, -80)
-    plus:SetText(("+ %d more modules  ·  English and French  ·  /sg"):format(#ns.Reglages.MODULES - #PHARES))
+    plus:SetText(("+ %d more modules  ·  English and French  ·  /rsk"):format(#ns.Reglages.MODULES - #PHARES))
     return f
 end
 
@@ -224,7 +224,7 @@ local function creer()
     marque:SetFont(T().MEDIA .. "Polices\\Archivo-BoldCondensed.ttf", 18, "")
     marque:SetTextColor(T().rgb("textePale"))
     marque:SetPoint("BOTTOM", 0, 40)
-    marque:SetText("|cff33ccffSuperRsk|r  ·  All in One QoL  ·  /sg")
+    marque:SetText("|cff33ccffSuperRsk|r  ·  All in One QoL  ·  /rsk")
 
     -- Aide des touches, qui s'efface pour ne pas gêner la capture.
     ecran.aide = ecran:CreateFontString(nil, "OVERLAY")

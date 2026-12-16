@@ -733,7 +733,7 @@ function Tenues.evaluer(force)
     return true
 end
 
--- Mise d'un clic (bouton « Mettre », /sg tenue) : la tenue passe avant les
+-- Mise d'un clic (bouton « Mettre », /rsk tenue) : la tenue passe avant les
 -- conditions jusqu'à ce qu'on la retire. Rend true si elle est mise.
 function Tenues.basculer(id)
     local t = Tenues.parId(id)

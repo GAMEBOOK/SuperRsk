@@ -153,7 +153,7 @@ local function construire(nom)
     local w = CreateFrame("Frame", nom, UIParent)
     w.lignes = {}
     w:SetSize(110, 36)
-    w:SetFrameStrata("MEDIUM")
+    w:SetFrameStrata("LOW")
     w:SetClampedToScreen(true)
     w.fondTex, w.bordTex = T.fond(w, "panneau", 0.92, "bordFort")
     w.vide = C.texte(w, "petit", "texteDoux")

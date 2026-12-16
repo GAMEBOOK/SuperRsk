@@ -1,7 +1,7 @@
 # SuperRsk: All in One QoL Addon (Auto Equip, Fast Loot, XP Bar) for WoW Forever
 
 **An all in one quality of life addon for World of Warcraft: Forever**, made by SuperRsk and friends.
-Every module can be switched on or off on its own. Type `/sg` in game to open the menu.
+Every module can be switched on or off on its own. Type `/rsk` in game to open the menu.
 
 **[Download the latest version](https://github.com/GAMEBOOK/SuperRsk/releases/latest)**
 
@@ -11,7 +11,7 @@ Every module can be switched on or off on its own. Type `/sg` in game to open th
 |---|---|
 | **Auto Equip** | Spots gear upgrades for your class and spec (armor type, weapon DPS, hit and crit ratings) and offers to equip them. Shows the upgrade % in item tooltips. Picks the best quest reward. |
 | **Auto Fishing** | One key casts and hooks. Takes your best pole and fishing gear out of your bags, applies lures, gives your weapons back when attacked. A card counts catches, value and time, with a Put my gear back on button. |
-| **Quest Item Cleanup** | `/sg menage` lists the quest items you no longer need (certain with Questie) and throws them away in one click. |
+| **Quest Item Cleanup** | `/rsk menage` lists the quest items you no longer need (certain with Questie) and throws them away in one click. |
 | **XP Bar** | A clean, movable XP bar with the XP of your finished and ongoing quests, rested XP, XP per hour. |
 | **Auto Loot** | Instant fast loot, loot list, sound when bags are full. |
 | **Junk** | Bags full while looting: offers to throw away the grey item worth the least, with its vendor and auction house price. Never without your click. |
@@ -36,7 +36,7 @@ Every module can be switched on or off on its own. Type `/sg` in game to open th
 
 1. Download `SuperRsk-x.y.z.zip` from the [latest release](https://github.com/GAMEBOOK/SuperRsk/releases/latest).
 2. Unzip it into `World of Warcraft\_forever_\Interface\AddOns\` (you get a `SuperRsk` folder).
-3. Restart the game, then type `/sg`.
+3. Restart the game, then type `/rsk`.
 
 ## Optional addons
 
@@ -47,20 +47,20 @@ Two modules need another addon, SuperRsk tells you in game when one is missing:
 
 ## Commands
 
-- `/sg` or `/srsk`: menu
-- `/sg move`: move every element of every module (also the Move button at the top of the menu)
-- `/sg spe`: talent tree used by Auto Equip
-- `/sg tir`: measured auto shot / wand timings
+- `/rsk` or `/srsk`: menu
+- `/rsk move`: move every element of every module (also the Move button at the top of the menu)
+- `/rsk spe`: talent tree used by Auto Equip
+- `/rsk tir`: measured auto shot / wand timings
 
 ---
 
 # SuperRsk Toolbox (français)
 
-**La boîte à outils maison de SuperRsk et ses potes pour WoW Forever.** Chaque module s'allume ou se coupe à part. Tape `/sg` en jeu pour le menu.
+**La boîte à outils maison de SuperRsk et ses potes pour WoW Forever.** Chaque module s'allume ou se coupe à part. Tape `/rsk` en jeu pour le menu.
 
 Auto Equip (meilleur équipement pour ta classe et ta spécialisation), ramassage instantané, barre d'XP avec l'XP des quêtes, minuteur de tir auto et de baguette, mise à jour des rangs de sorts, points de vol sur la carte, interaction rapide (filons, plantes, coffres, objets de quête, pêche, tout ce qui s'utilise), marqueurs de raid, swap de couche en multibox avec LayerSwap, ping des ennemis Spy, classement des victoires honorables de la guilde, boost FPS, sans météo ni brouillard.
 
-**Installation** : télécharge le zip de la [dernière version](https://github.com/GAMEBOOK/SuperRsk/releases/latest), dézippe-le dans `World of Warcraft\_forever_\Interface\AddOns\`, relance le jeu, tape `/sg`.
+**Installation** : télécharge le zip de la [dernière version](https://github.com/GAMEBOOK/SuperRsk/releases/latest), dézippe-le dans `World of Warcraft\_forever_\Interface\AddOns\`, relance le jeu, tape `/rsk`.
 
 ## Credits
 

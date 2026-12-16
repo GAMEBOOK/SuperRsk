@@ -336,7 +336,7 @@ local function construire(nom, quandRemettre)
     local T, C = ns.Theme, ns.Controles
     local w = CreateFrame("Button", nom, UIParent)
     w:SetSize(LARGEUR, HAUTEUR)
-    w:SetFrameStrata("MEDIUM")
+    w:SetFrameStrata("LOW")
     w:SetClampedToScreen(true)
     w.fondTex, w.bordTex = T.fond(w, "panneau", 0.94, "bordFort")
 
@@ -552,7 +552,7 @@ function Peche.creer()
     rafraichir()
 end
 
--- /sg peche : où en est la touche (diagnostic).
+-- /rsk peche : où en est la touche (diagnostic).
 function Peche.diagnostic()
     local function oui(v) return v and L["oui"] or L["non"] end
     local t = R("pecheTouche") or "SPACE"

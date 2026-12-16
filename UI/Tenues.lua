@@ -1,4 +1,4 @@
--- Auto Sets : la fenêtre (/sg tenues) et ce qui déclenche les tenues.
+-- Auto Sets : la fenêtre (/rsk tenues) et ce qui déclenche les tenues.
 --
 -- Fenêtre : la liste de tes tenues à gauche (case pour l'activer, ordre =
 -- priorité), la fiche du personnage à droite. Clic sur un emplacement :
@@ -906,7 +906,7 @@ local function creerProp()
         fermerProp()
         if not p then return end
         local t = Tenues.accepter(p, objets)
-        ns.Jeu.message(L["Auto Sets : c'est noté (%s). /sg tenues pour la régler."]:format(t.nom))
+        ns.Jeu.message(L["Auto Sets : c'est noté (%s). /rsk tenues pour la régler."]:format(t.nom))
         Tenues.evaluer(Tenues.active() == t)
         dessiner()
     end, 80)
@@ -1035,7 +1035,7 @@ function TenuesUI.touche(i)
     dessiner()
 end
 
--- /sg tenue <nom> (pour une macro) : la tenue dont le nom commence ainsi.
+-- /rsk tenue <nom> (pour une macro) : la tenue dont le nom commence ainsi.
 function TenuesUI.parNom(nom)
     nom = (nom or ""):lower()
     for i, t in ipairs(Tenues.liste()) do

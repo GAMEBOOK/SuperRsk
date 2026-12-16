@@ -161,7 +161,7 @@ function Peche.demarrer()
     SuperGuideDB = SuperGuideDB or {}
     if R("pecheActif") == true and not SuperGuideDB.pecheAvis then
         SuperGuideDB.pecheAvis = true
-        ns.Jeu.message(L["Nouveau, Auto Fishing : canne en main, Espace lance la ligne et ferre le poisson. Choisis ta propre touche dans /sg > Auto Fishing : elle sortira aussi ta canne des sacs."])
+        ns.Jeu.message(L["Nouveau, Auto Fishing : canne en main, Espace lance la ligne et ferre le poisson. Choisis ta propre touche dans /rsk > Auto Fishing : elle sortira aussi ta canne des sacs."])
     end
     Peche.rendreTout()
     Peche.maj()

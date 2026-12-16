@@ -92,6 +92,7 @@ end
 local function construire(nom)
     local T, C = ns.Theme, ns.Controles
     local w = CreateFrame("Frame", nom, UIParent)
+    w:SetFrameStrata("LOW")   -- sous les fenêtres du jeu (marchand, carte...)
     w.txt = {}
     w:SetClampedToScreen(true)
     w:SetSize(R("barreHonneurLargeur"), H_BARRE)

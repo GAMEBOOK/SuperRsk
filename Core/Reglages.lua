@@ -48,6 +48,7 @@ Reglages.DEFAUTS = {
     pecheActif = true, pecheTouche = "SPACE", pecheTenueTouche = "", pecheSortir = true, pecheAppat = true, pecheWidget = true,
     menageActif = true, menageBoutonSacs = true,
     achatActif = true,
+    barresSpeActif = false,
     farmActif = false, farmVue = "moi", farmLargeur = 280, farmLignes = 8,
     marchandActif = true, marchandVendre = true, marchandReparer = true, marchandGuilde = false, marchandMessage = true,
     usureActif = true, usureSeuil = 20, usureStyle = "icone", usureTaille = 1, usureSon = true, usureMessage = true,
@@ -92,7 +93,7 @@ Reglages.MODULES = {
           info = L["Jusqu'à quelle qualité proposer un objet « lié quand équipé » pas encore lié. Les objets déjà liés sont toujours proposés."] },
         { cle = "equipArbre", type = "choix", valeurs = { 0, 1, 2, 3 },
           noms = { L["Automatique"], "1", "2", "3" }, libelle = L["Arbre de talents"],
-          info = L["Auto : d'après ta spécialisation (rôle). Quand le rôle ne suffit pas (guerrier, druide ou chaman dégâts), choisis ton arbre. Guerrier 1 Armes, 2 Fureur, 3 Protection · Paladin 1 Sacré, 2 Protection, 3 Vindicte · Chasseur 1 Maîtrise des bêtes, 2 Précision, 3 Survie · Voleur 1 Assassinat, 2 Combat, 3 Finesse · Prêtre 1 Discipline, 2 Sacré, 3 Ombre · Chaman 1 Élémentaire, 2 Amélioration, 3 Restauration · Mage 1 Arcanes, 2 Feu, 3 Givre · Démoniste 1 Affliction, 2 Démonologie, 3 Destruction · Druide 1 Équilibre, 2 Farouche, 3 Restauration. /sg spe montre ce qui est retenu."] },
+          info = L["Auto : d'après ta spécialisation (rôle). Quand le rôle ne suffit pas (guerrier, druide ou chaman dégâts), choisis ton arbre. Guerrier 1 Armes, 2 Fureur, 3 Protection · Paladin 1 Sacré, 2 Protection, 3 Vindicte · Chasseur 1 Maîtrise des bêtes, 2 Précision, 3 Survie · Voleur 1 Assassinat, 2 Combat, 3 Finesse · Prêtre 1 Discipline, 2 Sacré, 3 Ombre · Chaman 1 Élémentaire, 2 Amélioration, 3 Restauration · Mage 1 Arcanes, 2 Feu, 3 Givre · Démoniste 1 Affliction, 2 Démonologie, 3 Destruction · Druide 1 Équilibre, 2 Farouche, 3 Restauration. /rsk spe montre ce qui est retenu."] },
         { cle = "choisirRecompense", type = "case", libelle = L["Choisir la meilleure récompense de quête"],
           info = L["Quand une quête propose plusieurs récompenses : la meilleure pour toi est sélectionnée (sinon la plus chère à revendre). Tu cliques « Terminer »."] },
     } },
@@ -241,6 +242,12 @@ Reglages.MODULES = {
         { cle = "achatActif", type = "case", libelle = L["Activer"],
           info = L["Maj + clic ouvre la case « Combien ? » à la place de la fenêtre du jeu, limitée à une pile. Entrée achète, Échap annule."] },
     } },
+    { nom = "barresSpe", titre = L["Copie des barres"], interrupteur = "barresSpeActif",
+      desc = L["Double spécialisation : un bouton « Copier les barres » dans ta fenêtre de talents recopie toutes tes barres d'action de ton autre page (sorts, macros, objets) sur la page active, après confirmation."],
+      options = {
+        { cle = "barresSpeActif", type = "case", libelle = L["Activer"],
+          info = L["SuperRsk relève les barres de chaque page quand tu y es. Les sorts que la page active ne connaît pas laissent leur case vide. Jamais en combat."] },
+    } },
     { nom = "usure", titre = L["Usure de l'équipement"], interrupteur = "usureActif", deplacer = true,
       apercu = function(oui) if ns.Usure and ns.Usure.apercu then ns.Usure.apercu(oui) end end,
       vitrine = function() if ns.Usure and ns.Usure.vitrine then return ns.Usure.vitrine() end end,
@@ -293,7 +300,7 @@ Reglages.MODULES = {
         { titre = L["Zone d'arrêt"], options = {
             { cle = "tirArmement", type = "choix", valeurs = { "auto", 0.1, 0.3, 0.5 },
               noms = { L["Auto (mesurée)"], "0,1 s", "0,3 s", "0,5 s" }, libelle = L["Durée de l'armement du tir"],
-              info = L["Auto : mesurée sur tes tirs (la bêta a un bug qui l'écourte à ~0,1 s ; la zone suivra quand Blizzard le corrigera). /sg tir affiche la mesure."] },
+              info = L["Auto : mesurée sur tes tirs (la bêta a un bug qui l'écourte à ~0,1 s ; la zone suivra quand Blizzard le corrigera). /rsk tir affiche la mesure."] },
             { cle = "tirLatence", type = "case", libelle = L["Compter ma latence"],
               info = L["La zone commence plus tôt de ta latence : ton arrêt arrive au serveur à temps."] },
             { cle = "tirAvance", type = "curseur", min = 0, max = 300, pas = 10, libelle = L["Avance en plus (ms)"] },
@@ -477,7 +484,7 @@ Reglages.MODULES = {
     } },
     { nom = "tenues", titre = "Auto Sets", interrupteur = "tenuesActif",
       boutons = { { texte = L["Ouvrir mes tenues"], action = function() if ns.TenuesUI then ns.TenuesUI.ouvrir() end end } },
-      desc = L["Des tenues qui se mettent toutes seules au bon moment, puis ton équipement revient : la Carotte au bout d'un bâton et tes éperons en selle, tes gants d'herboriste ou de mineur au survol d'une plante ou d'un filon, ta tenue de métier quand sa fenêtre est ouverte, une tenue de ville, de champ de bataille ou de donjon. Les objets à bonus de tes sacs sont trouvés pour toi. /sg tenues"],
+      desc = L["Des tenues qui se mettent toutes seules au bon moment, puis ton équipement revient : la Carotte au bout d'un bâton et tes éperons en selle, tes gants d'herboriste ou de mineur au survol d'une plante ou d'un filon, ta tenue de métier quand sa fenêtre est ouverte, une tenue de ville, de champ de bataille ou de donjon. Les objets à bonus de tes sacs sont trouvés pour toi. /rsk tenues"],
       options = {
         { cle = "tenuesActif", type = "case", libelle = L["Activer Auto Sets"],
           info = L["Jamais en combat, pendant une incantation ni pendant Auto Fishing : la tenue attend le bon moment."] },
@@ -489,10 +496,10 @@ Reglages.MODULES = {
     } },
     { nom = "farm", titre = L["Session de farm"], interrupteur = "farmActif",
       boutons = { { texte = L["Ouvrir la session de farm"], action = function() if ns.Farm then ns.Farm.ouvrir() end end } },
-      desc = L["Démarre une session, farme : tout ce qui est ramassé est noté, par toi ou par ton groupe, avec l'or. Le compte : objets, valeur chez le marchand et à l'hôtel des ventes (Auctionator ou TSM), gain à l'heure. Rien à l'écran tant que tu ne l'ouvres pas : /sg farm."],
+      desc = L["Démarre une session, farme : tout ce qui est ramassé est noté, par toi ou par ton groupe, avec l'or. Le compte : objets, valeur chez le marchand et à l'hôtel des ventes (Auctionator ou TSM), gain à l'heure. Rien à l'écran tant que tu ne l'ouvres pas : /rsk farm."],
       options = {
         { cle = "farmActif", type = "case", libelle = L["Activer la session de farm"],
-          info = L["La fenêtre s'ouvre avec /sg farm ou le bouton ci-dessous. Rien n'est noté tant que tu n'as pas cliqué sur Démarrer."] },
+          info = L["La fenêtre s'ouvre avec /rsk farm ou le bouton ci-dessous. Rien n'est noté tant que tu n'as pas cliqué sur Démarrer."] },
         { cle = "farmVue", type = "choix", valeurs = { "moi", "groupe" }, noms = { L["Moi"], L["Groupe"] },
           libelle = L["Compter"],
           info = L["Moi : ce que tu ramasses et ton or. Groupe : tout ce que le groupe ramasse, avec qui l'a eu ; l'or est estimé (ta part multipliée par le nombre de joueurs)."] },
@@ -502,7 +509,7 @@ Reglages.MODULES = {
     } },
     { nom = "menage", titre = L["Ménage des objets de quête"], interrupteur = "menageActif",
       boutons = { { texte = L["Faire le ménage"], action = function() if ns.Menage then ns.Menage.ouvrir() end end } },
-      desc = L["Les objets de quête de tes sacs à trier, depuis le bouton « Ménage » de tes sacs ou /sg menage. Ceux qui ne servent sûrement plus d'abord (avec Questie : toutes leurs quêtes terminées), puis ceux à vérifier. Jeter, ou Garder pour ne plus les voir. Les accès de raid et de donjon, clés et jetons de réputation ne sont jamais proposés, et leur infobulle le rappelle."],
+      desc = L["Les objets de quête de tes sacs à trier, depuis le bouton « Ménage » de tes sacs ou /rsk menage. Ceux qui ne servent sûrement plus d'abord (avec Questie : toutes leurs quêtes terminées), puis ceux à vérifier. Jeter, ou Garder pour ne plus les voir. Les accès de raid et de donjon, clés et jetons de réputation ne sont jamais proposés, et leur infobulle le rappelle."],
       options = {
         { cle = "menageActif", type = "case", libelle = L["Me prévenir quand un objet de quête ne sert plus"],
           info = L["Quand tu rends une quête, un message nomme les objets devenus inutiles (sûrs seulement). Sacs pleins sans objet gris à jeter : la Poubelle propose aussi le ménage."] },
@@ -575,7 +582,7 @@ Reglages.FAMILLES = {
       modules = { "peche", "autoEquip", "tenues", "autoLoot", "marchand", "achat", "autoRangs", "autoTir" } },
     { cle = "sacs", titre = L["Sacs et équipement"], modules = { "poubelle", "menage", "usure" } },
     { cle = "affichage", titre = L["Affichage"], modules = { "barreXP", "barreRep", "barreHonneur", "vols", "vh", "monnaies", "fabrication", "agenda" } },
-    { cle = "jeu", titre = L["Jeu et groupe"], modules = { "farm", "softInteract", "marqueurs", "swapGroupe", "spyPing" } },
+    { cle = "jeu", titre = L["Jeu et groupe"], modules = { "farm", "barresSpe", "softInteract", "marqueurs", "swapGroupe", "spyPing" } },
     { cle = "image", titre = L["Graphismes et ambiance"], modules = { "boostFPS", "meteo", "tsquid" } },
 }
 do

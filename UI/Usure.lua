@@ -109,7 +109,7 @@ local function construire(nom)
     local T, C = ns.Theme, ns.Controles
     local w = CreateFrame("Frame", nom, UIParent)
     w:SetSize(86, 32)
-    w:SetFrameStrata("MEDIUM")
+    w:SetFrameStrata("LOW")
     w:SetClampedToScreen(true)
     w.fondTex, w.bordTex = T.fond(w, "panneau", 1, "bordFort")
     w.icone = w:CreateTexture(nil, "ARTWORK")

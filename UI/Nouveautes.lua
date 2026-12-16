@@ -3,7 +3,7 @@
 -- avec la case pour l'allumer et un bouton « Voir ». Rien ne s'allume sans
 -- eux : on montre, on ne force pas.
 -- Une seule fois par version (SuperGuideDB.versionVue). Un nouveau joueur a
--- la fenêtre de bienvenue à la place. /sg nouveautes la rouvre.
+-- la fenêtre de bienvenue à la place. /rsk nouveautes la rouvre.
 -- Méthode de travail : une nouveauté qui compte a sa ligne dans LISTE (la
 -- plus récente en haut) ; une simple correction n'en a pas.
 
@@ -24,11 +24,14 @@ end
 
 -- { version, nom, texte, cle (réglage à cocher, facultatif), voir (facultatif) }
 Nouveautes.LISTE = {
+    { version = "1.0.41", nom = L["Copie des barres"], cle = "barresSpeActif",
+      texte = L["Double spécialisation : un bouton dans ta fenêtre de talents recopie toutes tes barres d'action de ton autre page, sans tout replacer à la main."],
+      voir = ouvrirMenu("module:barresSpe") },
     { version = "1.0.39", nom = L["Achat en quantité"], cle = "achatActif",
       texte = L["Chez un marchand, Maj + clic sur un objet et tape 200 : il est acheté pile par pile, sans dépasser ton or ni la place dans tes sacs."],
       voir = ouvrirMenu("module:achat") },
     { version = "1.0.30", nom = L["Session de farm"], cle = "farmActif",
-      texte = L["Démarre une session et farme : tout ce que tu ramasses (ou ton groupe), l'or, la valeur au marchand et à l'hôtel des ventes, et ton gain à l'heure. /sg farm."],
+      texte = L["Démarre une session et farme : tout ce que tu ramasses (ou ton groupe), l'or, la valeur au marchand et à l'hôtel des ventes, et ton gain à l'heure. /rsk farm."],
       voir = ouvrirMenu("module:farm") },
     { version = "1.0.30", nom = L["Auto Equip : ne plus proposer un objet"],
       texte = L["Un objet que tu ne veux pas porter ? « Ne plus proposer cet objet » dans la fenêtre d'Auto Equip, avec confirmation. Tout se repropose depuis les réglages."],
@@ -245,13 +248,18 @@ end
 function Nouveautes.demarrer()
     SuperGuideDB = SuperGuideDB or {}
     local db = SuperGuideDB
-    local actuelle = Nouveautes.version()
-    if not db.bienvenueVue then
-        db.versionVue = actuelle   -- nouveau joueur : la bienvenue suffit
+    -- Vue retenue : la plus récente entre l'add-on et toute la liste. Une
+    -- nouveauté annoncée avant le numéro de version ne revient donc jamais.
+    local vue = Nouveautes.version()
+    for _, n in ipairs(Nouveautes.LISTE) do
+        if Nouveautes.plusRecente(n.version, vue) then vue = n.version end
+    end
+    if ns.Bienvenue and ns.Bienvenue.aVoir() then
+        db.versionVue = vue   -- la bienvenue s'ouvre : elle suffit
         return
     end
     local liste = Nouveautes.depuis(db.versionVue or Nouveautes.DEPART)
-    db.versionVue = actuelle
+    db.versionVue = vue
     if #liste > 0 then ns.Jeu.plusTard(6, function() Nouveautes.ouvrir(liste) end) end
 end
 

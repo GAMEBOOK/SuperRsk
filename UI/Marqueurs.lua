@@ -298,7 +298,7 @@ construireBarre = function(nom, reelle)
     local w = CreateFrame("Frame", nom, UIParent)
     w:SetSize(296, 32)
     w:SetClampedToScreen(true)
-    w:SetFrameStrata("HIGH")
+    w:SetFrameStrata("LOW")
     w.b1 = C.bouton(w, TEXTES.demander, "accent", reelle and function() Swap.cliquer() end or nil, 128)
     w.b1:SetPoint("LEFT")
     if reelle then

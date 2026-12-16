@@ -1,5 +1,5 @@
 -- Session de farm : la fenêtre (déplaçable, compacte, jamais imposée :
--- /sg farm ou le bouton du module) et l'écoute du jeu. Démarrer, Suspendre,
+-- /rsk farm ou le bouton du module) et l'écoute du jeu. Démarrer, Suspendre,
 -- Nouvelle ; Moi ou Groupe ; le compte (total, à l'heure, or, objets),
 -- dessous chaque objet ramassé, le plus précieux d'abord.
 -- Calculs dans Core/Farm.lua.
@@ -278,7 +278,7 @@ end
 function Farm.creer()
     local C = ns.Controles
     cadre = CreateFrame("Frame", "SuperGuideFarm", UIParent)
-    cadre:SetFrameStrata("DIALOG")
+    cadre:SetFrameStrata("LOW")
     cadre:SetClampedToScreen(true)
     T().fond(cadre, "panneau", 0.95, "bordFort")
 
@@ -385,7 +385,7 @@ function Farm.creer()
         cadre:HookScript("OnDragStop", function() ancrerHaut() end)
     end
     -- Pas dans UISpecialFrames : Échap (cible, sort annulé…) la fermait
-    -- sans qu'on le veuille. Elle reste jusqu'à la croix ou /sg farm.
+    -- sans qu'on le veuille. Elle reste jusqu'à la croix ou /rsk farm.
 end
 
 function Farm.ouvrir()

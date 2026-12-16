@@ -560,7 +560,7 @@ local function construireVH(nom)
     local T = ns.Theme
     local w = CreateFrame("Button", nom, UIParent)
     w:SetSize(110, 32)
-    w:SetFrameStrata("MEDIUM")
+    w:SetFrameStrata("LOW")
     w:SetClampedToScreen(true)
     T.fond(w, "panneau", 0.92, "bordFort")
     -- Même allure que les Monnaies : icône 16, marge 10, police 14.

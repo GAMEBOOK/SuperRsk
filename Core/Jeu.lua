@@ -1256,7 +1256,7 @@ end
 
 -- Arbre qui a le plus de points ; nil si aucun point ou égalité. Sans
 -- GetNumTalentTabs (Forever), la spécialisation choisie. Second retour :
--- d'où vient l'arbre (« points » ou « specialisation »), pour /sg spe.
+-- d'où vient l'arbre (« points » ou « specialisation »), pour /rsk spe.
 function Jeu.arbreTalents()
     if not GetNumTalentTabs or not GetTalentTabInfo then
         local p = arbrePoints()
@@ -1275,7 +1275,7 @@ function Jeu.arbreTalents()
     return meilleur, meilleur and "points" or nil
 end
 
--- /sg dr : les effets néfastes de la cible tels que le jeu les donne aux
+-- /rsk dr : les effets néfastes de la cible tels que le jeu les donne aux
 -- addons (identifiant de sort lisible ou secret), pour savoir si un suivi
 -- des rendements décroissants (DR) est possible sur Forever.
 function Jeu.releveAuras(unite)
@@ -1306,7 +1306,7 @@ function Jeu.releveAuras(unite)
     return l
 end
 
--- /sg spe : ce que le jeu rend (spécialisation, onglets de talents bruts),
+-- /rsk spe : ce que le jeu rend (spécialisation, onglets de talents bruts),
 -- pour comprendre un arbre mal choisi sans /run.
 function Jeu.releveTalents()
     local r = {}

@@ -2,7 +2,7 @@
 -- Sections : Accueil (tous les modules d'un coup d'œil), Réglages (générés
 -- depuis ns.Reglages.CATEGORIES), une page par module, À propos.
 --
--- Ouverture : bouton de la minicarte, /sg. Échap ferme.
+-- Ouverture : bouton de la minicarte, /rsk. Échap ferme.
 
 local ADDON, ns = ...
 
@@ -587,11 +587,11 @@ function apropos.construire(p)
     end
     local a = "|cff" .. T.hex.accent
     bloc(L["COMMANDES"], {
-        a .. "/sg|r  " .. L["ce menu (aussi /srsk)"],
-        a .. "/sg move|r  " .. L["déplacer les barres et fenêtres"],
-        a .. "/sg tenues|r  " .. L["tes tenues Auto Sets"],
-        a .. "/sg tir|r  " .. L["armement mesuré du tir auto / de la baguette"],
-        a .. "/sg spe|r  " .. L["arbre de talents retenu par Auto Equip"],
+        a .. "/rsk|r  " .. L["ce menu (aussi /srsk)"],
+        a .. "/rsk move|r  " .. L["déplacer les barres et fenêtres"],
+        a .. "/rsk tenues|r  " .. L["tes tenues Auto Sets"],
+        a .. "/rsk tir|r  " .. L["armement mesuré du tir auto / de la baguette"],
+        a .. "/rsk spe|r  " .. L["arbre de talents retenu par Auto Equip"],
     })
     bloc(L["CRÉDITS"], {
         L["Icônes : Lucide (licence ISC)."],
@@ -840,7 +840,7 @@ local function creer()
         GameTooltip:Show()
     end)
     cadenas:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    -- Menu fermé (croix, Échap, /sg) : plus d'aperçu.
+    -- Menu fermé (croix, Échap, /rsk) : plus d'aperçu.
     cadre:SetScript("OnHide", function() changerApercu(nil) end)
     local sep = T.separateur(cadre)
     sep:SetPoint("TOPLEFT", 1, -ENTETE)
@@ -865,8 +865,25 @@ local function creer()
         entrees[#entrees + 1] = { nom = "module:" .. m.nom, libelle = m.titre, icone = "fait", sous = true,
                                   page = module, module = m }
     end
+    -- La liste défile à la molette quand la fenêtre est plus basse qu'elle
+    -- (pied gardé en bas).
+    local hListe = 0
+    for _, e in ipairs(Menu.disposition(SECTIONS, ns.Reglages.MODULES, true)) do
+        hListe = math.max(hListe, -(e.y - (e.sous and PAS.sous or PAS.normal)))
+    end
+    local navDefile = CreateFrame("ScrollFrame", nil, cote)
+    navDefile:SetPoint("TOPLEFT")
+    navDefile:SetPoint("BOTTOMRIGHT", 0, 36)
+    local navContenu = CreateFrame("Frame", nil, navDefile)
+    navContenu:SetSize(LATERALE, hListe + 8)
+    navDefile:SetScrollChild(navContenu)
+    navDefile:EnableMouseWheel(true)
+    navDefile:SetScript("OnMouseWheel", function(self, d)
+        local max = math.max(0, navContenu:GetHeight() - self:GetHeight())
+        self:SetVerticalScroll(math.max(0, math.min(max, self:GetVerticalScroll() - d * 40)))
+    end)
     for i, s in ipairs(entrees) do
-        local bt = CreateFrame("Button", nil, cote)
+        local bt = CreateFrame("Button", nil, navContenu)
         bt:SetSize(LATERALE - (s.sous and 28 or 16), s.sous and 24 or 32)
         bt.nom = s.nom
         bt.module = s.module
@@ -911,9 +928,37 @@ local function creer()
         bas = math.min(bas, e.y - (e.sous and PAS.sous or PAS.normal))
     end
     cadre:SetHeight(math.max(HAUTEUR, ENTETE + (-bas) + 44))
+
+    -- Poignée en bas à droite : on étire librement la largeur et la hauteur.
+    -- Au relâché, les pages se remettent en page à la nouvelle largeur.
+    -- Taille gardée (SuperGuideDB.menuTaille).
+    local hMin = 420
+    cadre:SetResizable(true)
+    if cadre.SetResizeBounds then cadre:SetResizeBounds(LARGEUR, hMin, 1600, 1200)
+    elseif cadre.SetMinResize then cadre:SetMinResize(LARGEUR, hMin); cadre:SetMaxResize(1600, 1200) end
+    local function largeurContenu() W = math.floor(cadre:GetWidth()) - LATERALE - 2 * MARGE - 10 end
+    local t = SuperGuideDB and SuperGuideDB.menuTaille
+    if type(t) == "table" and tonumber(t[1]) and tonumber(t[2]) then
+        cadre:SetSize(math.max(LARGEUR, math.min(1600, t[1])), math.max(hMin, math.min(1200, t[2])))
+        largeurContenu()
+    end
+    local poignee = CreateFrame("Button", nil, cadre)
+    poignee:SetSize(16, 16)
+    poignee:SetPoint("BOTTOMRIGHT", -3, 3)
+    poignee:SetFrameLevel(cadre:GetFrameLevel() + 20)
+    poignee:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+    poignee:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+    poignee:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+    poignee:SetScript("OnMouseDown", function() cadre:StartSizing("BOTTOMRIGHT") end)
+    poignee:SetScript("OnMouseUp", function()
+        cadre:StopMovingOrSizing()
+        if SuperGuideDB then SuperGuideDB.menuTaille = { math.floor(cadre:GetWidth()), math.floor(cadre:GetHeight()) } end
+        Menu.remettreEnPage()
+    end)
+    Menu.largeurContenu = largeurContenu
     local pied = C.texte(cote, "petit", "textePale")
     pied:SetPoint("BOTTOMLEFT", 16, 14)
-    pied:SetText("v" .. version() .. "  ·  /sg menu")
+    pied:SetText("v" .. version() .. "  ·  /rsk menu")
 
     -- Contenu défilant (molette) avec un ascenseur fin.
     defile = CreateFrame("ScrollFrame", nil, cadre)
@@ -978,13 +1023,32 @@ local function creer()
         end
     end
 
-    -- Un réglage changé ailleurs (/sg lock, Ctrl + molette) : on relit.
+    -- Un réglage changé ailleurs (/rsk lock, Ctrl + molette) : on relit.
     ns.Reglages.ecouter(function()
         if not cadre:IsShown() then return end
         if fixe:IsShown() then fixe.flash = GetTime and GetTime() or 0 end
         majNav()
         if pages[actuelle] and pages[actuelle].controles then Menu.rafraichir(true) end
     end)
+end
+
+-- Après un redimensionnement : nouvelle largeur utile, les pages sont
+-- reconstruites (à leur prochain affichage), la page affichée tout de suite.
+function Menu.remettreEnPage()
+    if not cadre then return end
+    local avant = W
+    Menu.largeurContenu()
+    if W == avant then return end
+    fixe:SetWidth(W)
+    fixe.carte:SetWidth(W)
+    for nom, p in pairs(pages) do
+        p.cadre:Hide()
+        local f = CreateFrame("Frame", nil, defile)
+        f:SetSize(W, 10)
+        f:Hide()
+        pages[nom] = { cadre = f, def = p.def }
+    end
+    if actuelle then Menu.ouvrir(actuelle) end
 end
 
 -- Redessine la page affichée ; « garder » conserve la position de défilement.

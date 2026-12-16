@@ -361,7 +361,7 @@ local function construire(nom)
     local w = CreateFrame("Frame", nom, UIParent)
     w.lignes = {}
     w:SetSize(L_MIN, 60)
-    w:SetFrameStrata("MEDIUM")
+    w:SetFrameStrata("LOW")
     w:SetClampedToScreen(true)
     w.fondTex, w.bordTex = T().fond(w, "panneau", 0.92, "bordFort")
     -- Titre : zone cliquable (replier) avec son infobulle.
