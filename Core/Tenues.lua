@@ -92,6 +92,8 @@ Tenues.TYPES = {
       aide = L["Entre dans la zone : ta tenue se met. Prends ta zone avec le bouton."] },
     { cle = "jcj", nom = L["JcJ en extérieur"], quand = "joueur",
       aide = L["Quand tu cibles un joueur ennemi, hors combat."] },
+    { cle = "exterieur", nom = L["En extérieur"], quand = "exterieur",
+      aide = L["Dehors : ni en ville ou à l'auberge, ni en donjon, raid ou champ de bataille."] },
     { cle = "ville", nom = L["En ville"], quand = "ville", aide = L["En ville et à l'auberge (zone de repos)."] },
     { cle = "bg", nom = L["Champ de bataille"], quand = "bg", aide = L["En champ de bataille et en arène."] },
     { cle = "donjon", nom = L["Donjon et raid"], quand = "donjon", aide = L["En donjon et en raid."] },
@@ -153,6 +155,7 @@ Tenues.CONDITIONS = {
     { cle = "depecage", nom = L["Au survol d'un corps à dépecer"] },
     { cle = "metier", nom = L["Fenêtre du métier ouverte"] },
     { cle = "nage", nom = L["Dans l'eau"] },
+    { cle = "exterieur", nom = L["En extérieur"] },
     { cle = "ville", nom = L["En ville (zone de repos)"] },
     { cle = "bg", nom = L["En champ de bataille"] },
     { cle = "donjon", nom = L["En donjon ou en raid"] },
@@ -498,6 +501,9 @@ function Tenues.condition(t, ctx)
     end
     if q == "nage" then return ctx.nage == true end
     if q == "ville" then return ctx.repos == true end
+    if q == "exterieur" then
+        return ctx.repos ~= true and (ctx.instance == nil or ctx.instance == "none")
+    end
     if q == "bg" then return ctx.instance == "pvp" or ctx.instance == "arena" end
     if q == "donjon" then return ctx.instance == "party" or ctx.instance == "raid" end
     if q == "cible" then
