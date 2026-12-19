@@ -24,6 +24,9 @@ end
 
 -- { version, nom, texte, cle (réglage à cocher, facultatif), voir (facultatif) }
 Nouveautes.LISTE = {
+    { version = "1.0.44", nom = L["Cinématique UI"], cle = "cinemaActif",
+      texte = L["Une interface minimaliste d'un clic : tout disparaît sauf ta barre de vie, ta cible et ce que tu choisis. Un petit bouton te rend ton interface."],
+      voir = ouvrirMenu("module:cinema") },
     { version = "1.0.41", nom = L["Copie des barres"], cle = "barresSpeActif",
       texte = L["Double spécialisation : un bouton dans ta fenêtre de talents recopie toutes tes barres d'action de ton autre page, sans tout replacer à la main."],
       voir = ouvrirMenu("module:barresSpe") },

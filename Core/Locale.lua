@@ -1063,6 +1063,22 @@ local ANGLAIS = {
     ["Remplacer toutes les barres d'action de cette page par celles de ta page %s ?"] = "Replace all action bars on this page with those from your %s page?",
     ["Les sorts que tu ne connais pas ici laisseront leur case vide."] = "Spells you don't know here will leave their slot empty.",
     ["Remplace tes barres d'action de cette page par celles de ta page %s : sorts, macros et objets."] = "Replaces this page's action bars with those from your %s page: spells, macros and items.",
+    -- Cinématique UI
+    ["Cinématique UI"] = "Cinematic UI",
+    ["Cinéma"] = "Cinematic",
+    ["Interface"] = "UI",
+    ["Cinématique UI (basculer)"] = "Cinematic UI (toggle)",
+    ["Cinématique UI : impossible (%s)."] = "Cinematic UI: not possible (%s).",
+    ["Cinématique UI : ça se fera à la fin du combat."] = "Cinematic UI: this will happen when combat ends.",
+    ["Cinématique UI est éteinte : allume-la dans /rsk (Affichage)."] = "Cinematic UI is off: turn it on in /rsk (Display).",
+    ["Une interface minimaliste d'un clic : tout est caché (barres de sorts, discussion, minicarte, autres add-ons) sauf ce que tu gardes. Un petit bouton ou ton raccourci te rend ton interface normale."] = "A minimalist interface in one click: everything is hidden (action bars, chat, minimap, other add-ons) except what you keep. A small button or your key binding brings your normal interface back.",
+    ["Bascule avec le petit bouton, ton raccourci (Échap > Raccourcis > SuperRsk) ou /rsk cinema. Hors combat : pendant un combat, ça se fait à la fin. Une fenêtre du jeu ouverte (Échap, sacs, carte, marchand, discussion) ramène l'interface le temps de t'en servir."] = "Toggle it with the small button, your key binding (Esc > Key Bindings > SuperRsk) or /rsk cinema. Out of combat: during a fight, it happens when combat ends. Opening a game window (Esc, bags, map, vendor, chat) brings the interface back while you use it.",
+    ["Garder ma barre de vie"] = "Keep my health bar",
+    ["Garder ma cible"] = "Keep my target",
+    ["Garder SuperKili"] = "Keep SuperKili",
+    ["Bouton aussi en interface normale"] = "Button also in the normal interface",
+    ["En mode cinéma, le bouton reste toujours là. Glisse-le pour le déplacer."] = "In cinematic mode the button is always there. Drag it to move it.",
+    ["Une interface minimaliste d'un clic : tout disparaît sauf ta barre de vie, ta cible et ce que tu choisis. Un petit bouton te rend ton interface."] = "A minimalist interface in one click: everything disappears except your health bar, your target and what you choose. A small button brings your interface back.",
 }
 
 local locale = GetLocale and GetLocale() or "frFR"

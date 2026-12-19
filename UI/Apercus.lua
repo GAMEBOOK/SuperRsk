@@ -360,6 +360,27 @@ end, function(f, t)
     for i, b in ipairs(f.bas) do b:SetAlpha(entre(t, 0.6 + (i - 1) * 0.35, 0.9 + (i - 1) * 0.35)) end
 end)
 
+-- Cinématique UI : barres, discussion et minicarte s'effacent ; la vie et
+-- la cible restent.
+Apercus.definir("cinema", 4, function(f)
+    local function bloc(l, h, r, g, b)
+        local t = f:CreateTexture(nil, "ARTWORK")
+        t:SetSize(l, h)
+        t:SetColorTexture(r, g, b, 0.85)
+        return t
+    end
+    f.caches = {}
+    local barre = bloc(150, 14, 0.25, 0.27, 0.32); barre:SetPoint("BOTTOM", f, "BOTTOM", 30, 8)
+    local chat = bloc(70, 40, 0.18, 0.2, 0.24); chat:SetPoint("BOTTOMLEFT", 14, 8)
+    local carte = bloc(34, 34, 0.22, 0.3, 0.26); carte:SetPoint("TOPRIGHT", -14, -10)
+    f.caches = { barre, chat, carte }
+    local vie = bloc(60, 8, 0.25, 0.85, 0.35); vie:SetPoint("TOPLEFT", 18, -16)
+    local cible = bloc(60, 8, 0.85, 0.3, 0.3); cible:SetPoint("LEFT", vie, "RIGHT", 16, 0)
+end, function(f, t)
+    local a = 1 - entre(t, 1, 1.6) + entre(t, 3.2, 3.8)
+    for _, b in ipairs(f.caches) do b:SetAlpha(math.min(1, a)) end
+end)
+
 ---------------------------------------------------------------------------
 -- Branchement : chaque module qui a une scène et pas encore d'aperçu.
 ---------------------------------------------------------------------------

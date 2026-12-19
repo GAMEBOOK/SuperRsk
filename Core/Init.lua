@@ -214,6 +214,7 @@ local function demarrer()
     lancer(ns.Farm.creer)
     lancer(ns.Achat.creer)
     lancer(ns.Barres.creer)
+    lancer(ns.CinemaUI.creer)
     ns.Reglages.ecouter(ns.Agenda.appliquer)
 
     ns.Reglages.ecouter(ns.rappelerDependance)
@@ -355,6 +356,8 @@ SlashCmdList.SUPERRSK = function(arg)
         ns.Agenda.basculer()
     elseif arg == "agenda +" or arg == "todo +" then
         ns.Agenda.nouvelleTache()
+    elseif arg == "cinema" or arg == "cinéma" or arg == "cine" or arg == "ciné" then
+        ns.CinemaUI.basculer()
     elseif arg == "farm" or arg == "session" then
         ns.Farm.basculer()
     elseif arg == "tenues" or arg == "tenue" or arg == "sets" or arg == "set" then
