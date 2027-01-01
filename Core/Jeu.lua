@@ -571,6 +571,19 @@ function Jeu.objetsSacs()
     return liste
 end
 
+-- Un objet qui s'équipe mais s'empile n'est pas une vraie pièce : c'est un
+-- objet à réunir (ex. bijou de maître de l'arène, 12 pour le bijou de grand
+-- maître). Jamais proposé à la poubelle ni à la vente.
+function Jeu.aReunir(emplacement, pile)
+    return type(emplacement) == "string" and emplacement ~= "" and (tonumber(pile) or 1) > 1
+end
+local function lienAReunir(lien)
+    if not (C_Item and C_Item.GetItemInfoInstant and C_Item.GetItemInfo) then return false end
+    local _, _, _, loc = C_Item.GetItemInfoInstant(lien)
+    local pile = select(8, C_Item.GetItemInfo(lien))
+    return Jeu.aReunir(loc, pile)
+end
+
 -- Marchand ------------------------------------------------------------------
 
 -- Objets gris des sacs qui se vendent : { { sac, case, prix (total), nombre } }.
@@ -603,7 +616,8 @@ function Jeu.objetsGris()
     for sac = 0, 4 do
         for case = 1, C_Container.GetContainerNumSlots(sac) or 0 do
             local info = C_Container.GetContainerItemInfo(sac, case)
-            if info and info.quality == 0 and not info.hasNoValue and not Jeu.outilMetier(info.hyperlink) then
+            if info and info.quality == 0 and not info.hasNoValue and not Jeu.outilMetier(info.hyperlink)
+               and not lienAReunir(info.hyperlink) then
                 local prix = info.hyperlink and select(11, C_Item.GetItemInfo(info.hyperlink)) or 0
                 if (prix or 0) > 0 then
                     local n = info.stackCount or 1
@@ -659,7 +673,8 @@ function Jeu.objetsMediocres()
         local normal = (famille or 0) == 0
         for case = 1, normal and (C_Container.GetContainerNumSlots(sac) or 0) or 0 do
             local info = C_Container.GetContainerItemInfo(sac, case)
-            if info and info.quality == 0 and info.hyperlink and not Jeu.outilMetier(info.hyperlink) then
+            if info and info.quality == 0 and info.hyperlink and not Jeu.outilMetier(info.hyperlink)
+               and not lienAReunir(info.hyperlink) then
                 local prix = info.hasNoValue and 0 or (select(11, C_Item.GetItemInfo(info.hyperlink)) or 0)
                 local n = info.stackCount or 1
                 local hv = Jeu.prixHV(info.hyperlink)
@@ -692,7 +707,7 @@ function Jeu.objetsCommuns()
         for case = 1, normal and (C_Container.GetContainerNumSlots(sac) or 0) or 0 do
             local info = C_Container.GetContainerItemInfo(sac, case)
             if info and info.quality == 1 and info.hyperlink and not info.hasNoValue and not info.isLocked
-               and not Jeu.outilMetier(info.hyperlink) then
+               and not Jeu.outilMetier(info.hyperlink) and not lienAReunir(info.hyperlink) then
                 local _, _, _, _, _, classe, sous = C_Item.GetItemInfoInstant(info.hyperlink)
                 local prix = select(11, C_Item.GetItemInfo(info.hyperlink)) or 0
                 if classe and Jeu.blancJetable(classe, sous) and prix > 0 then
